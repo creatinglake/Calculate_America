@@ -8,9 +8,10 @@ const HEADINGS: Record<string, string> = {
   '/top/': 'Ten times smaller, again and again',
   '/taxes/': "Today's incomes, taxed another way",
   '/wealth/': 'What you own, divided another way',
+  '/tradeoffs/': 'Would sharing more shrink the pie?',
   '/sources/': 'Where every number comes from',
-  '/methods/': 'How Fair Share calculates',
-  '/about/': 'About Fair Share',
+  '/methods/': 'How Your Share calculates',
+  '/about/': 'About Your Share',
   '/ethics/': 'Why distribution matters',
 };
 

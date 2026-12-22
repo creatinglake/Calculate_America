@@ -117,7 +117,7 @@ export function Methods() {
   const intro = (
     <div className="intro">
       <p className="eyebrow">Methods</p>
-      <h1>How Fair Share calculates</h1>
+      <h1>How Your Share calculates</h1>
       <p className="dek">
         Every formula used on the site, described from the code that runs it. Numbers on this page are read from the
         same data files and calculations as the rest of the site.

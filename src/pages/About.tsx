@@ -4,9 +4,9 @@ export function About() {
     <>
       <div className="intro">
         <p className="eyebrow">About</p>
-        <h1>About Fair Share</h1>
+        <h1>About Your Share</h1>
         <p className="dek">
-          Fair Share is a Calculate America tool. Calculate America builds interactive tools that help people explore
+          Your Share is a Calculate America tool. Calculate America builds interactive tools that help people explore
           economic ideas and test policy scenarios with real data.
         </p>
       </div>
@@ -14,7 +14,7 @@ export function About() {
         <section className="card">
           <h2 className="card-title">What it does</h2>
           <p className="sub">
-            Fair Share shows how the US divides its income and wealth, and what your income would be if the same total
+            Your Share shows how the US divides its income and wealth, and what your income would be if the same total
             were divided differently: like another year, another country, a custom split, or a different tax system. It
             keeps the size of the economy fixed and changes only how it is divided, and says so on every result.
           </p>

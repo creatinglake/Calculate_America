@@ -114,4 +114,22 @@ SOURCES = [
         "citation": "US Bureau of Labor Statistics, CPI-U, all items, US city average, "
                     "not seasonally adjusted.",
     },
+    {
+        "id": "worldbank",
+        "title": "World Bank, World Development Indicators",
+        "url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD",
+        "files": ["gdp_per_person_constant.json", "gdp_per_person_ppp.json"],
+        "used_for": "GDP per person, growth and level, on the trade-offs page.",
+        "license": "CC BY 4.0, per the World Bank's dataset terms.",
+        "citation": "World Bank, World Development Indicators, NY.GDP.PCAP.KD and NY.GDP.PCAP.PP.KD.",
+    },
+    {
+        "id": "tpc",
+        "title": "Tax Policy Center, Historical Highest Marginal Income Tax Rates, 1913-2026",
+        "url": "https://taxpolicycenter.org/statistics/historical-highest-marginal-income-tax-rates",
+        "files": [],
+        "used_for": "Top federal income tax rate by year on the trade-offs page.",
+        "license": "Not yet verified.",
+        "citation": "Tax Policy Center, Historical Highest Marginal Income Tax Rates, 29 September 2026.",
+    },
 ]

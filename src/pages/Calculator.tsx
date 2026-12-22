@@ -179,7 +179,7 @@ export function Calculator() {
               <li>We find your place among American adults in {data.year}, the latest year with full data, and look up what someone in that place would get if the same total income were divided the other way.</li>
               <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
               <li>The wealth figure invests part of each year's change and grows it {Math.round(SP500_REAL_RETURN * 100)}% a year, roughly what the S&amp;P 500 has returned since 1928 after inflation with dividends reinvested (NYU Stern, Damodaran). The change is before taxes, so what you could really invest would be smaller.</li>
-              <li>It assumes you kept the same place in line all along, and that the economy would have been the same size.</li>
+              <li>It assumes you kept the same place in line all along, and that the economy would have been the same size. <Link href="/tradeoffs/">Would it be?</Link></li>
               <li>Incomes at the very top are estimated from tax records and national accounts (World Inequality Database). Another research team finds a smaller top 1% share; Methods compares the two.</li>
               <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>
             </ul>

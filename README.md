@@ -1,8 +1,8 @@
-# Calculate America: Fair Share
+# Calculate America: Your Share
 
 Calculate America is a platform of interactive tools that help people explore economic ideas, test policy scenarios, and imagine what a stronger, more functional system could look like.
 
-**Fair Share** shows how the US economy divides its income and wealth, and what a person's income would be if the same total were divided differently. It will live at https://fairshare.calculateamerica.com. The build spec is [FAIRSHARE_PLAN.md](FAIRSHARE_PLAN.md).
+**Your Share** (called Fair Share until December 2026) shows how the US economy divides its income and wealth, and what a person's income would be if the same total were divided differently. It will live at https://fairshare.calculateamerica.com. The build spec is [FAIRSHARE_PLAN.md](FAIRSHARE_PLAN.md).
 
 ## The site
 

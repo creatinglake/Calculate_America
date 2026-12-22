@@ -7,6 +7,7 @@ export const ROUTES = [
   { path: '/top/', title: 'The top, up close' },
   { path: '/taxes/', title: 'Taxes' },
   { path: '/wealth/', title: 'Wealth' },
+  { path: '/tradeoffs/', title: 'Trade-offs' },
   { path: '/methods/', title: 'Methods' },
   { path: '/ethics/', title: 'The case' },
   { path: '/sources/', title: 'Sources' },

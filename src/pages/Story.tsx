@@ -76,7 +76,7 @@ export function Story() {
   return (
     <div className="story">
       <section className="story-step intro">
-        <p className="eyebrow">Fair Share</p>
+        <p className="eyebrow">Your Share</p>
         <h1>How America divides its income, and what your share would be if it were divided differently</h1>
         <p className="dek">
           The economy produces a certain amount of income each year. How that amount is divided depends on

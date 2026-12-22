@@ -85,6 +85,19 @@ export interface DfaWealth {
   shares: Record<'b50' | 'm40' | 'u9' | 't09' | 'top01', number[]>;
 }
 
+export interface Tradeoffs {
+  meta: { first: number; last: number; afterTaxLast: number; sources: string[] };
+  areas: Record<string, {
+    growth: { all: number; b50: number; top1: number };
+    afterTaxB50Growth: number;
+    share: { b50: Record<string, number>; top1: Record<string, number> };
+    gdpGrowth: number;
+    gdpPerPerson: number;
+  }>;
+  topRate: Record<string, number>;
+  topAverageRate: Record<string, number>;
+}
+
 export interface Manifest {
   sources: {
     id: string; title: string; url: string; used_for: string; license: string; citation: string;
@@ -112,6 +125,7 @@ export interface DataFiles {
   'us-tax-brackets': TaxBrackets;
   'us-hweal': DataFile;
   'us-dfa-wealth': DfaWealth;
+  tradeoffs: Tradeoffs;
   manifest: Manifest;
   'cps-panel': CpsPanel;
 }
