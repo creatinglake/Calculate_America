@@ -1,6 +1,6 @@
 /** Custom distributions (plan section 4.6). Each returns a 127-bin Distribution. */
 import { mean, type Distribution } from './distribution';
-import { GROUP_KEYS, GROUP_POP, GROUP_RANGE, groupBins, type GroupKey, type GroupShares } from './groups';
+import { binsInRange, GROUP_KEYS, GROUP_POP, GROUP_RANGE, type GroupKey, type GroupShares } from './groups';
 import { normalCdf, normalInv } from './normal';
 
 // ---------------------------------------------------------------- sliders
@@ -68,13 +68,18 @@ function solve(A: number[][], b: number[]): number[] {
  * each group is scaled by one number.
  */
 export function evenFactors(d: Distribution, target: GroupShares): number[] {
+  return evenFactorsFor(d, GROUP_KEYS.map((g) => GROUP_RANGE[g]), GROUP_KEYS.map((g) => target[g]));
+}
+
+/** evenFactors for any set of adjoining groups that cover everyone, given as [from, to) ranges. */
+export function evenFactorsFor(d: Distribution, ranges: readonly (readonly [number, number])[], target: readonly number[]): number[] {
   const shares = d.avg.map((a, i) => (d.p1[i]! - d.p0[i]!) * a);
   const total = shares.reduce((a, b) => a + b, 0);
-  const G = GROUP_KEYS.length, n = 2 * G;
-  const bins = GROUP_KEYS.map((g) => groupBins(d.p0, d.p1, g));
+  const G = ranges.length, n = 2 * G;
+  const bins = ranges.map((r) => binsInRange(d.p0, d.p1, r));
   const pos = new Array<number>(d.avg.length).fill(0);
   bins.forEach((idx, g) => {
-    const [lo, hi] = GROUP_RANGE[GROUP_KEYS[g]!];
+    const [lo, hi] = ranges[g]!;
     for (const i of idx) pos[i] = ((d.p0[i]! + d.p1[i]!) / 2 - lo) / (hi - lo) - 0.5;
   });
   // Equality rows: group shares. Variables are [a_0..a_5, b_0..b_5].
@@ -83,7 +88,7 @@ export function evenFactors(d: Distribution, target: GroupShares): number[] {
     for (const i of idx) { row[g]! += shares[i]! / total; row[G + g]! += (shares[i]! / total) * pos[i]!; }
     return row;
   });
-  const eqRhs = GROUP_KEYS.map((g) => target[g]);
+  const eqRhs = [...target];
   // Edge rows: (bottom bin of the group above) − (top bin of this group) ≥ 0.
   const edge: number[][] = [];
   for (let g = 0; g < G - 1; g++) {
@@ -136,7 +141,11 @@ export function fromGroupShares(reference: Distribution, target: GroupShares): B
   const sum = GROUP_KEYS.reduce((a, g) => a + target[g], 0);
   if (Math.abs(sum - 1) > 1e-6 || GROUP_KEYS.some((g) => target[g] < 0)) return { ok: false, reason: 'sum' };
   if (!perPersonOrdered(target)) return { ok: false, reason: 'order' };
-  const f = evenFactors(reference, target);
+  return applyFactors(reference, evenFactors(reference, target));
+}
+
+/** Scale each bin; refuse the result if incomes no longer rise from bottom to top. */
+export function applyFactors(reference: Distribution, f: readonly number[]): BuildResult {
   if (f.some((v) => !(v > 0))) return { ok: false, reason: 'shape' };
   const avg = reference.avg.map((a, i) => a * f[i]!);
   for (let i = 1; i < avg.length; i++) if (avg[i]! < avg[i - 1]! * (1 - 1e-9)) return { ok: false, reason: 'shape' };

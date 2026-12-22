@@ -22,7 +22,11 @@ const EPS = 1e-9;
 
 /** Indices of the bins (by their p0/p1 edges) that make up a group. */
 export function groupBins(p0: readonly number[], p1: readonly number[], key: GroupKey): number[] {
-  const [lo, hi] = GROUP_RANGE[key];
+  return binsInRange(p0, p1, GROUP_RANGE[key]);
+}
+
+/** Indices of the bins inside a population range. */
+export function binsInRange(p0: readonly number[], p1: readonly number[], [lo, hi]: readonly [number, number]): number[] {
   const out: number[] = [];
   for (let i = 0; i < p0.length; i++) if (p0[i]! >= lo - EPS && p1[i]! <= hi + EPS) out.push(i);
   return out;
