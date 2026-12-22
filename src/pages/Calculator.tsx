@@ -84,6 +84,8 @@ export function Calculator() {
     setChoice(c);
   };
   const tone = (n: number) => n < 0;
+  // "Extra", "Lost" or "Change in", so the short titles always match the number's sign.
+  const word = (n: number) => { const s = Math.sign(Math.round(n / 100)); return s > 0 ? 'Extra' : s < 0 ? 'Lost' : 'Change in'; };
   const mixed = result && Math.sign(Math.round(result.yearly / 100)) !== Math.sign(Math.round(result.total / 100));
 
   return (
@@ -140,8 +142,8 @@ export function Calculator() {
 
         {result && (
           <a className="peek" href={`#${id}-res`} onClick={(e) => { e.preventDefault(); document.getElementById(`${id}-res`)?.scrollIntoView({ block: 'center' }); }}>
-            <span><strong data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</strong> this year</span>
-            <span><strong data-negative={tone(result.total)}>{moneyDiff(total)}</strong> over {years} {years === 1 ? 'year' : 'years'}</span>
+            <span><strong data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</strong> income per year</span>
+            <span><strong data-negative={tone(result.total)}>{moneyDiff(total)}</strong> income over {years} {years === 1 ? 'year' : 'years'}</span>
           </a>
         )}
 
@@ -149,9 +151,9 @@ export function Calculator() {
           {!result ? <p className="card">Enter your income to see your result.</p> : (
             <section className="card result" aria-labelledby={`${id}-res`}>
               <h2 id={`${id}-res`} className="kpi-label">Your result: {label}</h2>
+              <h3 className="glance" data-negative={tone(result.yearly)}>{word(result.yearly)} income per year</h3>
               <p className="kpi">
                 <span className="kpi-num" data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</span>
-                <span className="kpi-unit">this year</span>
               </p>
               <p className="result-text">
                 {couple ? 'You two' : 'You'} would make <strong>{money(result.newIncome)}</strong> a year instead of{' '}
@@ -160,13 +162,15 @@ export function Calculator() {
               </p>
               <div className="tiles">
                 <div className="tile">
-                  <h3 className="kpi-label">Change in income over {years} {years === 1 ? 'year' : 'years'} (before taxes)</h3>
+                  <h3 className="glance" data-negative={tone(result.total)}>Total {word(result.total).toLowerCase()} income</h3>
                   <p className="tile-num" data-negative={tone(result.total)}>{moneyDiff(total)}</p>
+                  <p className="tile-line">Change in income over {years} {years === 1 ? 'year' : 'years'} (before taxes)</p>
                   <p className="fine">Each year's change, added up.</p>
                 </div>
                 <div className="tile">
-                  <h3 className="kpi-label">Change in wealth today if you'd invested {Math.round(save * 100)}% of it in the S&amp;P 500</h3>
+                  <h3 className="glance" data-negative={tone(result.wealth)}>{word(result.wealth)} wealth{result.wealth > 0 ? ' built up' : ''}</h3>
                   <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</p>
+                  <p className="tile-line">Change in wealth today if you'd invested {Math.round(save * 100)}% of it in the S&amp;P 500</p>
                   <input type="range" min={0} max={100} step={5} value={Math.round(save * 100)} aria-label="Share of the difference invested"
                     aria-valuetext={`${Math.round(save * 100)}%`} onChange={(e) => setSave(Number(e.target.value) / 100)} />
                   <p className="fine">Slide to invest more or less. Assumes {Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>

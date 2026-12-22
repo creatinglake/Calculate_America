@@ -33,7 +33,7 @@ export function WorkingLife({ rows: target, source }: { rows: Row[]; source: str
     </table>
   );
   return (
-    <ChartFrame title="How it adds up over your working years" description="The difference from what you'd have had, year by year. Move across the chart to see any year." table={table}>
+    <ChartFrame glance="Income and wealth over time" title="How it adds up over your working years" description="The difference from what you'd have had, year by year. Move across the chart to see any year." table={table}>
       <ul className="legend-row">
         <li><span aria-hidden className="sw" style={{ background: 'var(--line-base)' }} />Change in income, added up</li>
         <li><span aria-hidden className="sw" style={{ background: 'var(--text)' }} />Change in wealth from investing</li>

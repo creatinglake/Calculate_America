@@ -40,6 +40,7 @@ export function TopTable({ income, scenario, wealth, adults, year, label, custom
 
   return (
     <section className="card" aria-labelledby="top-table-h">
+      <p className="glance">{view === 'income' ? 'Income at the very top' : 'Wealth at the very top'}</p>
       <h2 id="top-table-h" className="card-title">Inside the top 1%</h2>
       <p className="sub">
         {view === 'income' ? 'What people make in a year, before taxes. Both columns divide the same total.' : 'What people own today, minus what they owe.'}{' '}

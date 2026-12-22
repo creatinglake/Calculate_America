@@ -32,8 +32,9 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await page.getByLabel('Income per year, before taxes').fill('40,000');
   await expect(page.getByLabel('Income slider')).toHaveValue('35');
   await page.getByLabel('Years worked').fill('30');
-  await expect(page.getByRole('heading', { name: 'Change in income over 30 years (before taxes)' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: "Change in wealth today if you'd invested 50% of it in the S&P 500" })).toBeVisible();
+  await expect(page.getByText('Change in income over 30 years (before taxes)')).toBeVisible();
+  await expect(page.getByText("Change in wealth today if you'd invested 50% of it in the S&P 500")).toBeVisible();
+  for (const name of ['Extra income per year', 'Total extra income', 'Extra wealth built up']) await expect(page.getByRole('heading', { name })).toBeVisible();
   await page.getByRole('radio', { name: /^America in 1963/ }).check();
   const inside = page.getByRole('region', { name: 'Inside the top 1%' });
   await inside.getByRole('radio', { name: 'Wealth' }).click();

@@ -45,6 +45,7 @@ export function FifthColumns({ today, scenario, year, label, percentile, source,
   );
   return (
     <ChartFrame
+      glance="Share of all income"
       title="Who gets how much"
       description="Every group is the same number of people. The columns show how much of the country's income each one gets."
       table={table}

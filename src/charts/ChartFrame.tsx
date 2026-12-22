@@ -1,7 +1,9 @@
 /** Shared chart card: title, one-line description, and a data table toggle. */
 import { useId, useState, type ReactNode } from 'react';
 
-export function ChartFrame({ title, description, table, children, tools }: {
+export function ChartFrame({ glance, title, description, table, children, tools }: {
+  /** A few colored words above the title that say what the numbers are. */
+  glance?: string;
   title: string;
   description: string;
   table: ReactNode;
@@ -13,6 +15,7 @@ export function ChartFrame({ title, description, table, children, tools }: {
   return (
     <figure aria-labelledby={`${id}-t`} className="card">
       <figcaption>
+        {glance && <p className="glance">{glance}</p>}
         <h2 id={`${id}-t`} className="card-title">{title}</h2>
         <p className="sub">{description}</p>
       </figcaption>

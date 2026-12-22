@@ -311,3 +311,10 @@ input[type='range'] { touch-action: pan-y; }
 .compare .each { display: block; font-size: 0.95rem; font-weight: 600; }
 .top-table.compare .each small { display: inline; }
 .table-note { padding: 0 0.8rem 0.6rem; }
+
+/* short colored title: what this number is, at a glance */
+.glance { margin: 0 0 0.15rem; font-size: 1.2rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; color: var(--accent); }
+.glance[data-negative='true'] { color: var(--negative); }
+.result > .glance { margin-top: 0.6rem; }
+.glance + .card-title { font-size: 1rem; }
+.tile-line { margin: 0 0 0.35rem; font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
