@@ -11,6 +11,8 @@ export interface Comparisons {
     name: string;
     ptinc: AreaYear | null;
     cainc: AreaYear | null;
+    /** Net personal wealth; only for areas the calculator offers. */
+    hweal?: AreaYear;
   }>;
 }
 

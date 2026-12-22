@@ -11,7 +11,7 @@ import { TopTable } from '../charts/TopTable';
 import { WorkingLife } from '../charts/WorkingLife';
 import { FifthSliders } from '../components/FifthSliders';
 import { parseAmount } from '../components/IncomeForm';
-import { distributionFor, prepare, simpleResult, type Choice } from '../model/simple';
+import { distributionFor, prepare, simpleResult, wealthFor, type Choice } from '../model/simple';
 import { INCOME_STOPS, stopFor } from '../ui/incomeSlider';
 import { useTween } from '../ui/useTween';
 import { money, moneyDiff, percentAbove } from '../ui/format';
@@ -61,6 +61,7 @@ export function Calculator() {
     </div>
   );
   const wealthNow = useMemo(() => (hweal.data && data ? fromDataFile(hweal.data, data.year) : null), [hweal.data, data]);
+  const wealthThen = useMemo(() => (hweal.data && data ? wealthFor(hweal.data, data.comparisons, data.year, choice) : null), [hweal.data, data, choice]);
   const error = ptinc.error ?? comparisons.error ?? macro.error ?? hweal.error;
   if (error) return <>{intro}<p role="alert" className="alert">Couldn't load the data: {error}</p></>;
   if (!data || !scenario || !wealthNow) return <>{intro}<p className="sub">Loading the data…</p></>;
@@ -76,6 +77,10 @@ export function Calculator() {
     equal: `${wid} "Everyone equal" is worked out, not observed.`,
     custom: `${wid} "Your division" is worked out from your sliders, not observed.`,
   };
+  const wealthNote = `Source: World Inequality Database, wealth of adults 20 and over. ${
+    choice === 'SE' ? `Sweden's figures (${data.comparisons.areas.SE!.hweal!.year}) are estimated with different rules, so compare them loosely.`
+      : choice === 'equal' ? '"Everyone equal" is worked out, not observed.'
+        : choice === 'custom' ? '' : 'Both years are measured the same way.'}`;
   const pick = (c: Choice) => {
     if (c === 'custom' && choice !== 'custom') {
       // Start from what's on screen, so it can be adjusted from there.
@@ -108,7 +113,7 @@ export function Calculator() {
               <input type="range" className="income-slide" min={0} max={INCOME_STOPS.length - 1} aria-label="Income slider"
                 value={valid ? stopFor(amount) : 0} aria-valuetext={money(INCOME_STOPS[valid ? stopFor(amount) : 0]!)}
                 onChange={(e) => { setIncome(INCOME_STOPS[Number(e.target.value)]!.toLocaleString('en-US')); setEdited(true); }} />
-              <p className="slide-ends" aria-hidden><span>$5,000</span><span>$1 million</span></p>
+              <p className="slide-ends" aria-hidden><span>$1,000</span><span>$1 million</span></p>
             </div>
             <label className="switch field">
               <input type="checkbox" checked={couple} onChange={(e) => setCouple(e.target.checked)} />
@@ -170,10 +175,15 @@ export function Calculator() {
                 <div className="tile">
                   <h3 className="glance" data-negative={tone(result.wealth)}>{word(result.wealth)} wealth{result.wealth > 0 ? ' built up' : ''}</h3>
                   <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</p>
-                  <p className="tile-line">Change in wealth today if you'd invested {Math.round(save * 100)}% of it in the S&amp;P 500</p>
-                  <input type="range" min={0} max={100} step={5} value={Math.round(save * 100)} aria-label="Share of the difference invested"
+                  <p className="tile-line">Change in wealth today if you'd saved {Math.round(save * 100)}% of it in the S&amp;P 500</p>
+                  <div className="slider-row save-row">
+                    <label htmlFor={`${id}-save`}>Amount saved</label>
+                    <output htmlFor={`${id}-save`} className="tabular">{Math.round(save * 100)}%</output>
+                  </div>
+                  <input id={`${id}-save`} type="range" min={0} max={100} step={5} value={Math.round(save * 100)}
                     aria-valuetext={`${Math.round(save * 100)}%`} onChange={(e) => setSave(Number(e.target.value) / 100)} />
-                  <p className="fine">Slide to invest more or less. Assumes {Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
+                  <p className="slide-ends" aria-hidden><span>0%</span><span>100%</span></p>
+                  <p className="fine">How much of the extra income you'd have put away. Assumes it grew {Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
                 </div>
               </div>
               {mixed && (
@@ -185,7 +195,7 @@ export function Calculator() {
             </section>
           )}
           <FifthColumns today={todayShares} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} average={mean(data.today)} adults={adults} />
-          <TopTable income={data.today} scenario={scenario} wealth={wealthNow} adults={adults} year={data.year} label={label} custom={choice === 'custom'} source={about[choice]} />
+          <TopTable income={data.today} scenario={scenario} wealth={wealthNow} wealthScenario={wealthThen} equal={choice === 'equal'} wealthNote={wealthNote} adults={adults} year={data.year} label={label} custom={choice === 'custom'} source={about[choice]} />
           {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line assumes a steady 7% a year, not actual S&P 500 history.`} />}
           <details className="card how">
             <summary>How this is worked out</summary>

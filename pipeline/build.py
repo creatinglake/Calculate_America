@@ -177,6 +177,12 @@ def build_comparisons(report: Report) -> dict:
             d = dists[y]
             report.extend(check_year(f"{c} {concept} {y}", d.share, d.avg, d.thr))
             entry[concept] = year_entry(d, y, row.unit)
+        if c == "SE":  # the calculator compares wealth under Sweden's division
+            dists = wid.distribution(df, "hweal")
+            y = latest_estimated(dists)
+            d = dists[y]
+            report.extend(check_year(f"{c} hweal {y}", d.share, d.avg, d.thr))
+            entry["hweal"] = year_entry(d, y, row.unit)
         areas[c] = entry
     return {"meta": {"unit": "992j", "source": "wid",
                      "note": "Shapes only; values in each area's constant local currency."},

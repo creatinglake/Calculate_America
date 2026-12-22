@@ -38,7 +38,7 @@ export function FifthColumns({ today, scenario, year, label, percentile, source,
     <>
       <CompareTable average={average} adults={adults} year={year} label={label} rows={[
         ...COLUMNS.map((c) => ({ name: LABEL[c], size: 0.2, now: shareOf(today, c), then: shareOf(scenario, c) })),
-        { name: 'Top 1%', size: 0.01, now: today.top1, then: scenario.top1, color: 'var(--g-t09)' },
+        { name: 'Top 1%', size: 0.01, now: today.top1, then: scenario.top1 },
       ]} />
       <p className="fine table-note">The top 1% is part of the top 20%. Adults only, in {year} dollars.</p>
     </>

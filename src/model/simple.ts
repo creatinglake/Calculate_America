@@ -58,6 +58,18 @@ export function distributionFor(data: SimpleData, choice: Choice, custom: FifthS
   }
 }
 
+/** Wealth under a choice, or null for custom shares, which only divide income. */
+export function wealthFor(hweal: DataFile, comparisons: Comparisons, year: number, choice: Choice): Distribution | null {
+  if (choice === '1963' || choice === '1980') return fromDataFile(hweal, Number(choice));
+  if (choice === 'equal') {
+    const today = fromDataFile(hweal, year), m = mean(today);
+    return { ...today, avg: today.avg.map(() => m), thr: today.thr.map(() => m) };
+  }
+  const y = choice === 'SE' ? comparisons.areas.SE!.hweal : undefined;
+  if (!y) return null;
+  return { p0: comparisons.bins.map((b) => b.p0), p1: comparisons.bins.map((b) => b.p1), avg: y.avg, thr: y.thr };
+}
+
 export interface SimpleResult {
   percentile: number;
   newIncome: number;

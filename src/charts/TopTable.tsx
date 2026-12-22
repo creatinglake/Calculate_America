@@ -1,49 +1,47 @@
 /**
- * The top 1% and the smaller groups inside it, beside a typical adult. Income
- * compares today with the chosen division; wealth shows what each group owns.
+ * The top 1% and the smaller groups inside it, beside a typical adult: today
+ * against the chosen division, for income or for wealth.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { buildQuantile, mean, topShare, type Distribution } from '../engine';
 import { BILLIONAIRES } from '../data/billionaires';
-import { pct } from '../ui/format';
-import { CompareTable, count, dollars, inWords } from './CompareTable';
+import { CompareTable, trillions } from './CompareTable';
 
 type View = 'income' | 'wealth';
 const TOPS = [
-  { size: 0.01, name: 'Top 1%', color: 'var(--g-t09)' },
-  { size: 0.001, name: 'Top 0.1%', color: 'var(--g-t009)' },
-  { size: 0.0001, name: 'Top 0.01%', color: 'var(--g-t001)' },
+  { size: 0.01, name: 'Top 1%' },
+  { size: 0.001, name: 'Top 0.1%' },
+  { size: 0.0001, name: 'Top 0.01%' },
 ] as const;
 
-export function TopTable({ income, scenario, wealth, adults, year, label, custom, source }: {
-  income: Distribution; scenario: Distribution; wealth: Distribution; adults: number; year: number;
-  label: string; custom: boolean; source: string;
+/** What a typical adult has when `average` is shared out this way. */
+const typicalOf = (d: Distribution, average: number) => buildQuantile(d).q(0.5) * (average / mean(d));
+
+export function TopTable({ income, scenario, wealth, wealthScenario, adults, year, label, equal, custom, source, wealthNote }: {
+  income: Distribution; scenario: Distribution; wealth: Distribution;
+  /** Wealth under the chosen division, or null when there's no data for it. */
+  wealthScenario: Distribution | null;
+  adults: number; year: number; label: string; equal: boolean; custom: boolean; source: string; wealthNote: string;
 }) {
   const [view, setView] = useState<View>('income');
-  // A newly picked division changes income, so show that.
-  const seen = useRef(label);
-  useEffect(() => {
-    if (seen.current !== label) setView('income');
-    seen.current = label;
-  }, [label]);
-
-  const average = mean(income), owned = mean(wealth);
+  const now = view === 'income' ? income : wealth;
+  const then = view === 'income' ? scenario : wealthScenario;
+  const average = mean(now);
   const rich = BILLIONAIRES[2023], newest = BILLIONAIRES[2026];
-  const medianIncome = buildQuantile(income).q(0.5), medianWealth = buildQuantile(wealth).q(0.5);
-  const wealthRows = [
-    ...TOPS.map((t) => {
-      const share = topShare(wealth, t.size);
-      return { name: t.name, color: t.color, people: adults * t.size, total: share * owned * adults, share, each: (share * owned) / t.size };
-    }),
-    { name: 'Billionaires', color: 'var(--text)', people: rich.people, total: rich.wealth, share: rich.wealth / (owned * adults), each: rich.wealth / rich.people },
-  ];
+  const rows = TOPS.map((t) => ({ ...t, now: topShare(now, t.size), then: then ? topShare(then, t.size) : undefined }));
+  const billionaires = {
+    name: 'Billionaires', size: rich.people / adults, now: rich.wealth / (average * adults),
+    then: equal ? 'There would be none' : 'No figure for this split',
+  };
 
   return (
     <section className="card" aria-labelledby="top-table-h">
       <p className="glance">{view === 'income' ? 'Income at the very top' : 'Wealth at the very top'}</p>
       <h2 id="top-table-h" className="card-title">Inside the top 1%</h2>
       <p className="sub">
-        {view === 'income' ? 'What people make in a year, before taxes. Both columns divide the same total.' : 'What people own today, minus what they owe.'}{' '}
+        {view === 'income'
+          ? 'What people make in a year, before taxes.'
+          : 'What people own, like homes, savings and stocks, minus what they owe.'}{' '}
         Each group is part of the one above it.
       </p>
       <div className="chart-tools">
@@ -53,37 +51,18 @@ export function TopTable({ income, scenario, wealth, adults, year, label, custom
           ))}
         </div>
       </div>
-      {view === 'income' ? (
-        <CompareTable average={average} adults={adults} year={year} label={label}
-          rows={TOPS.map((t) => ({ ...t, now: topShare(income, t.size), then: topShare(scenario, t.size) }))}
-          typical={{ now: medianIncome, then: buildQuantile(scenario).q(0.5) * (average / mean(scenario)) }} />
-      ) : (
-        <table className="top-table">
-          <thead><tr><th scope="col">Group</th><th scope="col">Group's total wealth</th><th scope="col">Per person</th></tr></thead>
-          <tbody>
-            <tr className="typical">
-              <th scope="row" colSpan={2}>Typical adult<small>Half own more, half own less. Makes {dollars(medianIncome)} a year.</small></th>
-              <td><strong>{dollars(medianWealth)}</strong></td>
-            </tr>
-            {wealthRows.map((r) => (
-              <tr key={r.name} style={{ '--c': r.color } as CSSProperties}>
-                <th scope="row">{r.name}<small>{count(r.people)} people</small></th>
-                <td>
-                  <strong>{inWords(r.total)}</strong><small>{pct(r.share)} of all wealth</small>
-                  <span className="top-bar" aria-hidden><span style={{ width: `${Math.min(1, r.share) * 100}%` }} /></span>
-                </td>
-                <td><strong>{inWords(r.each)}</strong><small>{Number((r.each / medianWealth).toPrecision(2)).toLocaleString('en-US')}× typical</small></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {!then && (
+        <p className="assumption">Your sliders divide income. They can't tell us how wealth would be divided, so this shows today only. Pick another split to compare.</p>
       )}
+      <CompareTable of={view} average={average} adults={adults} year={year} label={then ? label : undefined}
+        rows={view === 'income' ? rows : [...rows, billionaires]}
+        typical={{ now: typicalOf(now, average), then: then ? typicalOf(then, average) : undefined }} />
       {view === 'income' && custom && (
         <p className="fine">You set the top 1%'s share. How it splits up inside the top 1% follows today's pattern.</p>
       )}
       <p className="fine">
         Adults only, in {year} dollars. {view === 'wealth'
-          ? <>Sources: World Inequality Database; Forbes for billionaires ({rich.people} in the US in 2023). The two count wealth differently, so compare them loosely. By March 2026 Forbes counted {newest.people}, with {inWords(newest.wealth)}.</>
+          ? <>{wealthNote} Billionaires are from Forbes ({rich.people} in the US in 2023), which counts wealth differently, so compare them loosely. By March 2026 Forbes counted {newest.people}, with {trillions(newest.wealth)}.</>
           : <>{source} Billionaires are under Wealth, because there's no reliable figure for their income.</>}
       </p>
     </section>
