@@ -1,0 +1,185 @@
+/**
+ * / : the calculator. Your income, your years of work, and a way of dividing
+ * the country's income; the result is what that would have meant for you.
+ */
+import { useId, useMemo, useState } from 'react';
+import { DEFAULT_REAL_RETURN, DEFAULT_SAVE_RATE, FIFTH_KEYS, fifthShares, fromFifthShares, moveFifth, type FifthKey, type FifthShares } from '../engine';
+import { useFile } from '../app/useFile';
+import { Link } from '../app/router';
+import { FifthColumns } from '../charts/FifthColumns';
+import { WorkingLife } from '../charts/WorkingLife';
+import { parseAmount } from '../components/IncomeForm';
+import { distributionFor, prepare, simpleResult, type Choice } from '../model/simple';
+import { money, moneyDiff, pct, percentAbove } from '../ui/format';
+
+const CHOICES: { key: Choice; title: string; note: string }[] = [
+  { key: '1963', title: 'America in 1963', note: 'When the middle got a bigger share' },
+  { key: '1980', title: 'America in 1980', note: 'Before the top pulled away' },
+  { key: 'SE', title: 'Sweden today', note: 'One of the more equal rich countries' },
+  { key: 'equal', title: 'Everyone equal', note: 'A reference point, not a proposal' },
+  { key: 'custom', title: 'Make your own', note: 'Set what each group gets' },
+];
+const FIFTH_LABEL: Record<FifthKey, string> = {
+  q1: 'Bottom 20%', q2: 'Second 20%', q3: 'Middle 20%', q4: 'Fourth 20%', q5: 'Top 20%, except the top 1%', top1: 'Top 1%',
+};
+const MAX_YEARS = 50;
+
+export function Calculator() {
+  const id = useId();
+  const ptinc = useFile('us-ptinc'), comparisons = useFile('comparisons'), macro = useFile('us-macro');
+  const [income, setIncome] = useState('50,000');
+  const [edited, setEdited] = useState(false);
+  const [couple, setCouple] = useState(false);
+  const [years, setYears] = useState(20);
+  const [choice, setChoice] = useState<Choice>('1963');
+  const [custom, setCustom] = useState<FifthShares | null>(null);
+  const [save, setSave] = useState(DEFAULT_SAVE_RATE);
+
+  const data = useMemo(
+    () => (ptinc.data && comparisons.data && macro.data ? prepare(ptinc.data, comparisons.data, macro.data) : null),
+    [ptinc.data, comparisons.data, macro.data],
+  );
+  const scenario = useMemo(() => (data ? distributionFor(data, choice, custom) : null), [data, choice, custom]);
+  const amount = parseAmount(income);
+  const valid = Number.isFinite(amount) && amount > 0;
+  const result = useMemo(
+    () => (data && scenario && valid
+      ? simpleResult(data, scenario, { income: amount, couple, years, saveRate: save, realReturn: DEFAULT_REAL_RETURN })
+      : null),
+    [data, scenario, valid, amount, couple, years, save],
+  );
+
+  const intro = (
+    <div className="intro">
+      <h1>What would you make if America divided its income differently?</h1>
+      <p className="dek">Same country, same total income. Only the way it's shared changes.</p>
+    </div>
+  );
+  const error = ptinc.error ?? comparisons.error ?? macro.error;
+  if (error) return <>{intro}<p role="alert" className="alert">Couldn't load the data: {error}</p></>;
+  if (!data || !scenario) return <>{intro}<p className="sub">Loading the data…</p></>;
+
+  const label = choice === 'custom' ? 'Your division' : CHOICES.find((c) => c.key === choice)!.title;
+  const pick = (c: Choice) => {
+    if (c === 'custom' && choice !== 'custom') {
+      // Start from what's on screen, so it can be adjusted from there.
+      const start = fifthShares(scenario);
+      setCustom(fromFifthShares(data.today, start).ok ? start : fifthShares(data.today));
+    }
+    setChoice(c);
+  };
+  const tone = (n: number) => n < 0;
+  const mixed = result && Math.sign(Math.round(result.yearly / 100)) !== Math.sign(Math.round(result.total / 100));
+
+  return (
+    <>
+      {intro}
+      <div className="layout">
+        <div className="inputs panel">
+          <section className="in-group" aria-labelledby={`${id}-you`}>
+            <h2 id={`${id}-you`} className="panel-h">1. About you</h2>
+            <div className="field">
+              <label htmlFor={`${id}-inc`}>Income per year, before taxes</label>
+              <div className="money-in" data-invalid={!Number.isFinite(amount)}>
+                <span aria-hidden>$</span>
+                <input id={`${id}-inc`} inputMode="decimal" autoComplete="off" value={income}
+                  aria-invalid={!Number.isFinite(amount)}
+                  onChange={(e) => { setIncome(e.target.value); setEdited(true); }} />
+              </div>
+              {!Number.isFinite(amount) ? <p className="hint">Enter a number, like 50,000.</p>
+                : !edited && <p className="hint">This is an example. Type your own.</p>}
+            </div>
+            <label className="switch field">
+              <input type="checkbox" checked={couple} onChange={(e) => setCouple(e.target.checked)} />
+              <span className="track" aria-hidden />
+              This is a couple's income
+            </label>
+            <div className="field">
+              <div className="slider-row">
+                <label htmlFor={`${id}-yrs`}>Years worked</label>
+                <output htmlFor={`${id}-yrs`} className="tabular">{years}</output>
+              </div>
+              <input id={`${id}-yrs`} type="range" min={1} max={MAX_YEARS} value={years} onChange={(e) => setYears(Number(e.target.value))} />
+            </div>
+          </section>
+          <section className="in-group" aria-labelledby={`${id}-div`}>
+            <h2 id={`${id}-div`} className="panel-h">2. Divide income like</h2>
+            <div className="picks" role="radiogroup" aria-labelledby={`${id}-div`}>
+              {CHOICES.map((c) => (
+                <label key={c.key} className="pick">
+                  <input type="radio" name={`${id}-choice`} checked={choice === c.key} onChange={() => pick(c.key)} />
+                  <span><strong>{c.title}</strong><small>{c.note}</small></span>
+                </label>
+              ))}
+            </div>
+            {choice === 'custom' && custom && (
+              <div style={{ marginTop: '1rem' }}>
+                <p className="hint field">Share of the country's income each group gets. The rest adjust so it always adds up to 100%.</p>
+                {FIFTH_KEYS.map((k) => (
+                  <div key={k} className="field">
+                    <div className="slider-row">
+                      <label htmlFor={`${id}-${k}`}>{FIFTH_LABEL[k]}</label>
+                      <output htmlFor={`${id}-${k}`} className="tabular">{pct(custom[k])}</output>
+                    </div>
+                    <input id={`${id}-${k}`} type="range" min={0} max={700} value={Math.round(custom[k] * 1000)}
+                      onChange={(e) => setCustom(moveFifth(data.today, custom, k, Number(e.target.value) / 1000))} />
+                  </div>
+                ))}
+                <p className="hint">A slider stops where a poorer group would start to earn more per person than a richer one.</p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <div className="stack">
+          {!result ? <p className="card">Enter your income to see your result.</p> : (
+            <section className="card result" aria-labelledby={`${id}-res`}>
+              <h2 id={`${id}-res`} className="kpi-label">Your result: {label}</h2>
+              <p className="kpi">
+                <span className="kpi-num" data-negative={tone(result.yearly)}>{moneyDiff(result.yearly)}</span>
+                <span className="kpi-unit">this year</span>
+              </p>
+              <p className="result-text">
+                {couple ? 'You two' : 'You'} would make <strong>{money(result.newIncome)}</strong> a year instead of{' '}
+                <strong>{money(amount)}</strong>. Right now {couple ? 'you each' : 'you'} make more than about{' '}
+                {percentAbove(result.percentile * 100)}% of adults.
+              </p>
+              <div className="tiles">
+                <div className="tile">
+                  <h3 className="kpi-label">Income over {years} {years === 1 ? 'year' : 'years'}</h3>
+                  <p className="tile-num" data-negative={tone(result.total)}>{moneyDiff(result.total)}</p>
+                  <p className="fine">Every year's difference, added up.</p>
+                </div>
+                <div className="tile">
+                  <h3 className="kpi-label">Wealth from saving {Math.round(save * 100)}% of it</h3>
+                  <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(result.wealth)}</p>
+                  <input type="range" min={0} max={100} step={5} value={Math.round(save * 100)} aria-label="Share of the difference saved"
+                    aria-valuetext={`${Math.round(save * 100)}%`} onChange={(e) => setSave(Number(e.target.value) / 100)} />
+                  <p className="fine">Slide to save more or less. Grows {Math.round(DEFAULT_REAL_RETURN * 100)}% a year after inflation.</p>
+                </div>
+              </div>
+              {mixed && (
+                <p className="assumption">
+                  Why these can differ: the total compares this division with how income was really divided in each past
+                  year, and that has changed over time.
+                </p>
+              )}
+            </section>
+          )}
+          <FifthColumns today={fifthShares(data.today)} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} />
+          {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} />}
+          <details className="card how">
+            <summary>How this is worked out</summary>
+            <ul className="sub">
+              <li>We find your place among American adults in {data.year}, the latest year with full data, and look up what someone in that place would get if the same total income were divided the other way.</li>
+              <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
+              <li>It assumes you kept the same place in line all along, and that the economy would have been the same size.</li>
+              <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>
+            </ul>
+            <p className="sub"><Link href="/methods/">Full methods</Link> and <Link href="/sources/">data sources</Link>.</p>
+          </details>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -10,14 +10,14 @@ import { Sources } from './pages/Sources';
 import { About } from './pages/About';
 import { Ethics } from './pages/Ethics';
 import { Story } from './pages/Story';
+import { Calculator } from './pages/Calculator';
 import { Methods } from './pages/Methods';
 
-// The logo links to the story at /.
-const NAV = ['/explore/', '/top/', '/taxes/', '/wealth/', '/methods/', '/sources/', '/about/'] as const;
-const NAV_LABEL: Record<string, string> = { '/explore/': 'Calculator', '/top/': 'The top' };
+// The more detailed pages stay reachable from the footer.
+const NAV = ['/', '/methods/', '/about/'] as const;
 
 const PAGES: Record<RoutePath, () => JSX.Element> = {
-  '/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
+  '/': Calculator, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
   '/methods/': Methods, '/ethics/': Ethics, '/sources/': Sources, '/about/': About,
 };
 
@@ -47,7 +47,7 @@ export function App() {
                 const r = ROUTES.find((x) => x.path === p)!;
                 return (
                   <li key={p}>
-                    <Link href={p} aria-current={r === route ? 'page' : undefined}>{NAV_LABEL[p] ?? r.title}</Link>
+                    <Link href={p} aria-current={r === route ? 'page' : undefined}>{r.title}</Link>
                   </li>
                 );
               })}
@@ -73,6 +73,10 @@ export function App() {
           Fair Share is a Calculate America tool. Data: World Inequality Database (Piketty, Saez and Zucman); Auten and
           Splinter; Federal Reserve; BEA; BLS; IRS. See <Link href="/sources/">Sources</Link>,{' '}
           <Link href="/methods/">Methods</Link> and <Link href="/ethics/">The case</Link>.
+        </p>
+        <p>
+          More detail: <Link href="/story/">Story</Link>, <Link href="/explore/">Detailed calculator</Link>,{' '}
+          <Link href="/top/">The top 1%</Link>, <Link href="/taxes/">Taxes</Link>, <Link href="/wealth/">Wealth</Link>.
         </p>
       </footer>
     </>

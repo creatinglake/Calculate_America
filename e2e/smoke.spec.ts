@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { ROUTES } from '../src/routes.ts';
 
 const HEADINGS: Record<string, string> = {
-  '/': 'How America divides its income, and what your share would be if it were divided differently',
+  '/': 'What would you make if America divided its income differently?',
+  '/story/': 'How America divides its income, and what your share would be if it were divided differently',
   '/explore/': 'Same size economy, divided another way',
   '/top/': 'Ten times smaller, again and again',
   '/taxes/': "Today's incomes, taxed another way",
@@ -20,6 +21,18 @@ for (const { path, title } of ROUTES) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HEADINGS[path] ?? title);
   });
 }
+
+test('simple calculator answers income, years and division', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Income per year, before taxes').fill('40,000');
+  await expect(page.getByText(/instead of \$40,000/)).toBeVisible();
+  await page.getByLabel('Years worked').fill('30');
+  await expect(page.getByRole('heading', { name: 'Income over 30 years' })).toBeVisible();
+  await page.getByRole('radio', { name: /Make your own/ }).check();
+  const top = page.getByLabel('Top 1%', { exact: true });
+  await top.fill('50');
+  await expect(page.getByRole('heading', { name: 'Your result: Your division' })).toBeVisible();
+});
 
 test('calculator returns a result', async ({ page }) => {
   await page.goto('/explore/');

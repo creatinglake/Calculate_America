@@ -1,8 +1,9 @@
 // Every page on the site. The build writes a copy of index.html at each path
 // so GitHub Pages serves deep links directly (see scripts/route-pages.ts).
 export const ROUTES = [
-  { path: '/', title: 'Story' },
-  { path: '/explore/', title: 'Calculator' },
+  { path: '/', title: 'Calculator' },
+  { path: '/story/', title: 'Story' },
+  { path: '/explore/', title: 'Detailed calculator' },
   { path: '/top/', title: 'The top, up close' },
   { path: '/taxes/', title: 'Taxes' },
   { path: '/wealth/', title: 'Wealth' },

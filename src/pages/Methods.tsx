@@ -135,7 +135,7 @@ export function Methods() {
         <ol>
           {[['measure', 'What we measure'], ['dollars', 'Years and dollars'], ['placing', 'Placing you'], ['quantile', 'Income at each percentile'],
             ['same-size', 'Same size economy'], ['results', 'Your results'], ['wealth-link', 'From income to wealth'], ['stats', 'Summary statistics'],
-            ['custom', 'Custom divisions'], ['estimates', 'Two estimates of the top'], ['presets', 'Presets'], ['taxes', 'Tax scenarios'],
+            ['custom', 'Custom divisions'], ['estimates', 'Two estimates of the top'], ['presets', 'Presets'], ['simple', 'The simple calculator'], ['taxes', 'Tax scenarios'],
             ['wealth', 'Wealth'], ['surveys', "Why we don't use survey data for the top"], ['limits', 'Limitations']].map(([id, t]) => (
             <li key={id}><a href={`#${id}`}>{t}</a></li>
           ))}
@@ -350,6 +350,20 @@ export function Methods() {
             estimated year, same measure and unit; European series are built from surveys and tax data with different
             pension and public-sector conventions. France and Western Europe have no recent after-tax data, so they are
             pre-tax only. <strong>Perfect equality:</strong> everyone at the average.
+          </p>
+        </Section>
+
+        <Section id="simple-h" title="The simple calculator">
+          <p className="sub">
+            The first page uses the same steps with one income box. The income is treated as wages, scaled as above to find
+            your percentile (a couple's income is split between two adults). Results are then scaled back, so they are in
+            the same terms as the pay you typed. The total over your working years is the career calculation above for the
+            latest N years of data, ending in {v.latest}, and the wealth figure uses the saving rate you set and a 3% return.
+          </p>
+          <p className="sub">
+            "Make your own" divides the country into fifths, with the top 1% separate from the rest of the top fifth, and
+            uses the group slider method above. A slider stops at the last setting that keeps every group ahead of the one
+            below it.
           </p>
         </Section>
 
