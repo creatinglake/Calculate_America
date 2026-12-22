@@ -2,6 +2,11 @@
 
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
+## 2026-12-22
+- **Too complicated.** Adam wants one place to type income and years worked, try different divisions, and see the extra income this year and the income and wealth built up over the years worked. Done as the new `/` page; the detailed pages stay, linked from the footer.
+- It brings back from the prototype: columns by fifth with the top 1% inside the top 20%, years worked, and the yearly difference up front.
+- The site should end up at calculateamerica.us. Wealth and income come first; other topics (such as Medicare for All) later.
+
 ## 2026-10-21 (after launch decision)
 - **Keep the old prototype** live at calculateamerica.com for comparison while refining; new site at fairshare.calculateamerica.com.
 - LATER: Adam likes several things about the original app (legacy/, live at calculateamerica.com) and wants them considered in the iteration pass:
