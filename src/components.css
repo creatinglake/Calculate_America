@@ -262,3 +262,23 @@ input[type='range'] { touch-action: pan-y; }
 .growth-bar span { height: 12px; border-radius: 0 4px 4px 0; }
 .growth-bar + .growth-bar { margin-top: 2px; }
 .growth-bar b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* make your own: every slider on one scale */
+.shares { --thumb: 20px; --track: 8px; }
+.share-key { position: relative; height: 1.25rem; margin-top: 0.75rem; font-size: 0.78rem; font-weight: 600; color: var(--panel-muted); }
+.share-key span { position: absolute; left: calc(var(--thumb) / 2 + var(--even) * (100% - var(--thumb))); transform: translateX(-50%); white-space: nowrap; }
+.share { position: relative; }
+.share input[type='range'] {
+  --at: calc(var(--thumb) / 2 + var(--v) * (100% - var(--thumb)));
+  --cut: calc(var(--thumb) / 2 + var(--from) * (100% - var(--thumb)));
+  --end: calc(var(--thumb) / 2 + var(--max) * (100% - var(--thumb)));
+  position: relative; appearance: none; -webkit-appearance: none; display: block; margin: 0; height: 2rem; border-radius: 0;
+  background: linear-gradient(to right, var(--panel-accent) var(--cut), var(--g-t09) var(--cut) var(--at), var(--field-border) var(--at) var(--end), var(--panel-border) var(--end)) center / 100% var(--track) no-repeat;
+}
+.share input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); border-radius: 50%; background: var(--panel-accent); border: 2px solid var(--panel); }
+.share input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border-radius: 50%; background: var(--panel-accent); border: 2px solid var(--panel); }
+.share[data-top1='true'] input[type='range']::-webkit-slider-thumb { background: var(--g-t09); }
+.share[data-top1='true'] input[type='range']::-moz-range-thumb { background: var(--g-t09); }
+.share-even { position: absolute; top: 0.4rem; height: 1.2rem; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--panel-text); left: calc(var(--thumb) / 2 + var(--even) * (100% - var(--thumb))); pointer-events: none; opacity: 0.75; }
+.own .share-inside { margin-top: 0.2rem; }
+@media (pointer: coarse) { .share input[type='range'] { height: 2.5rem; } .share-even { top: 0.65rem; } }

@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { fromDataFile, mean } from './distribution';
-import { FIFTH_KEYS, FIFTH_LIMITS, FIFTH_RANGE, fifthShares, fromFifthShares, moveFifth, type FifthShares } from './fifths';
+import { FIFTH_KEYS, FIFTH_LIMITS, FIFTH_RANGE, fifthShares, fromFifthShares, moveFifth, SLIDER_KEYS, sliderShare, type FifthShares } from './fifths';
 import { buildQuantile } from './quantile';
 import { groupShares } from './stats';
 import { loadData } from './test/data';
@@ -54,8 +54,8 @@ describe('moving a slider', () => {
     for (const k of ['q1', 'q2', 'q3', 'q5'] as const) expect(s[k]).toBeCloseTo(now[k], 9);
   });
 
-  it('both the bottom and the top slider can reach everyone equal in one move', () => {
-    for (const s of [moveFifth(now, 'q1', 0.2), moveFifth(now, 'top1', 0.01)]) {
+  it('the bottom, top 20% and top 1% sliders can each reach everyone equal in one move', () => {
+    for (const s of [moveFifth(now, 'q1', 0.2), moveFifth(now, 'top1', 0.01), moveFifth(now, 'top20', 0.2)]) {
       perPerson(s).forEach((x) => expect(x).toBeCloseTo(1, 6));
       const r = fromFifthShares(today, s);
       expect(r.ok).toBe(true);
@@ -63,13 +63,30 @@ describe('moving a slider', () => {
     }
   });
 
+  it('lowering the top 20% takes from the top 1% first', () => {
+    const s = moveFifth(now, 'top20', now.q5 + now.top1 - 0.04);
+    expect(s.top1).toBeCloseTo(now.top1 - 0.04, 9);
+    expect(s.q5).toBeCloseTo(now.q5, 9);
+    for (const k of ['q1', 'q2', 'q3', 'q4'] as const) expect(s[k]).toBeCloseTo(now[k] + 0.01, 9);
+  });
+
+  it('from everyone equal, a middle group can still be raised', () => {
+    const s = moveFifth(moveFifth(now, 'q1', 0.2), 'q3', 0.25);
+    expect(s.q3).toBeCloseTo(0.25, 9);
+    expect(s.q1).toBeCloseTo(0.125, 6);
+    expect(s.top1).toBeCloseTo(0.0125, 6);
+  });
+
   it('any run of moves stays in order, adds up, and can be calculated', () => {
-    const move = fc.tuple(fc.constantFrom(...FIFTH_KEYS), fc.double({ min: 0, max: 1, noNaN: true }));
+    const move = fc.tuple(fc.constantFrom(...SLIDER_KEYS), fc.double({ min: 0, max: 1, noNaN: true }));
     fc.assert(fc.property(fc.array(move, { minLength: 1, maxLength: 6 }), (moves) => {
       let s = now;
       for (const [k, t] of moves) {
         const [lo, hi] = FIFTH_LIMITS[k];
-        s = moveFifth(s, k, lo + t * (hi - lo));
+        const want = lo + t * (hi - lo);
+        s = moveFifth(s, k, want);
+        // No dead ends: the slider goes where it is put.
+        expect(sliderShare(s, k)).toBeCloseTo(want, 6);
       }
       expect(sum(s)).toBeCloseTo(1, 9);
       perPerson(s).forEach((x, i, a) => { if (i) expect(x).toBeGreaterThanOrEqual(a[i - 1]! - 1e-6); });

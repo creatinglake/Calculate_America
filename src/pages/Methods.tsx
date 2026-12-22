@@ -364,10 +364,12 @@ export function Methods() {
             prices rose about 3% a year. It is not year-by-year history or a promise, and fees and taxes would lower it.
           </p>
           <p className="sub">
-            "Make your own" divides the country into fifths, with the top 1% separate from the rest of the top fifth, and
+            "Make your own" divides the country into fifths, with the top 1% shown inside the top fifth, and
             always keeps the average income the same. Raising a group takes from the top 1% until the top 1% has no more per
             person than the group below it; then those two go down together, and so on. A group that would be passed is
-            carried up too. Lowering a group gives to the top 1%. Lowering the top 1% shares the money evenly per person
+            carried up too, and once everyone above is level the rest comes from the poorer groups. Lowering a group gives to
+            the top 1%. The top 20% slider includes the top 1%: lowering it takes from the top 1% first and shares the money
+            evenly among the other four groups. Lowering the top 1% shares the money evenly per person
             among everyone else, and raising it takes the same percentage from everyone else. Inside a group, incomes keep
             today's pattern around the group's average. Where two groups are too close together for that, the spread inside
             both is narrowed just enough to keep incomes rising from bottom to top.
