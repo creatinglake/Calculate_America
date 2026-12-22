@@ -7,9 +7,11 @@ import { DEFAULT_REAL_RETURN, DEFAULT_SAVE_RATE, FIFTH_KEYS, fifthShares, fromFi
 import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
+import { TopZoom } from '../charts/TopZoom';
 import { WorkingLife } from '../charts/WorkingLife';
 import { parseAmount } from '../components/IncomeForm';
 import { distributionFor, prepare, simpleResult, type Choice } from '../model/simple';
+import { useTween } from '../ui/useTween';
 import { money, moneyDiff, pct, percentAbove } from '../ui/format';
 
 const CHOICES: { key: Choice; title: string; note: string }[] = [
@@ -48,6 +50,8 @@ export function Calculator() {
       : null),
     [data, scenario, valid, amount, couple, years, save],
   );
+
+  const [yearly, total, wealth] = useTween(result ? [result.yearly, result.total, result.wealth] : [0, 0, 0]) as [number, number, number];
 
   const intro = (
     <div className="intro">
@@ -136,7 +140,7 @@ export function Calculator() {
             <section className="card result" aria-labelledby={`${id}-res`}>
               <h2 id={`${id}-res`} className="kpi-label">Your result: {label}</h2>
               <p className="kpi">
-                <span className="kpi-num" data-negative={tone(result.yearly)}>{moneyDiff(result.yearly)}</span>
+                <span className="kpi-num" data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</span>
                 <span className="kpi-unit">this year</span>
               </p>
               <p className="result-text">
@@ -147,12 +151,12 @@ export function Calculator() {
               <div className="tiles">
                 <div className="tile">
                   <h3 className="kpi-label">Income over {years} {years === 1 ? 'year' : 'years'}</h3>
-                  <p className="tile-num" data-negative={tone(result.total)}>{moneyDiff(result.total)}</p>
+                  <p className="tile-num" data-negative={tone(result.total)}>{moneyDiff(total)}</p>
                   <p className="fine">Every year's difference, added up.</p>
                 </div>
                 <div className="tile">
                   <h3 className="kpi-label">Wealth from saving {Math.round(save * 100)}% of it</h3>
-                  <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(result.wealth)}</p>
+                  <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</p>
                   <input type="range" min={0} max={100} step={5} value={Math.round(save * 100)} aria-label="Share of the difference saved"
                     aria-valuetext={`${Math.round(save * 100)}%`} onChange={(e) => setSave(Number(e.target.value) / 100)} />
                   <p className="fine">Slide to save more or less. Grows {Math.round(DEFAULT_REAL_RETURN * 100)}% a year after inflation.</p>
@@ -167,6 +171,7 @@ export function Calculator() {
             </section>
           )}
           <FifthColumns today={fifthShares(data.today)} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} />
+          <TopZoom today={data.today} scenario={scenario} year={data.year} label={label} custom={choice === 'custom'} dollars={data.cpiRatio} />
           {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} />}
           <details className="card how">
             <summary>How this is worked out</summary>
@@ -174,6 +179,7 @@ export function Calculator() {
               <li>We find your place among American adults in {data.year}, the latest year with full data, and look up what someone in that place would get if the same total income were divided the other way.</li>
               <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
               <li>It assumes you kept the same place in line all along, and that the economy would have been the same size.</li>
+              <li>Incomes at the very top are estimated from tax records and national accounts (World Inequality Database). Another research team finds a smaller top 1% share; Methods compares the two.</li>
               <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>
             </ul>
             <p className="sub"><Link href="/methods/">Full methods</Link> and <Link href="/sources/">data sources</Link>.</p>

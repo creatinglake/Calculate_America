@@ -28,6 +28,8 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await expect(page.getByText(/instead of \$40,000/)).toBeVisible();
   await page.getByLabel('Years worked').fill('30');
   await expect(page.getByRole('heading', { name: 'Income over 30 years' })).toBeVisible();
+  await page.getByRole('radio', { name: 'America in 1963', exact: true }).click();
+  await expect(page.getByText(/^The top 0\.01%/)).toBeVisible();
   await page.getByRole('radio', { name: /Make your own/ }).check();
   const top = page.getByLabel('Top 1%', { exact: true });
   await top.fill('50');

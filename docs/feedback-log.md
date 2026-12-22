@@ -5,6 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 ## 2026-12-22
 - **Too complicated.** Adam wants one place to type income and years worked, try different divisions, and see the extra income this year and the income and wealth built up over the years worked. Done as the new `/` page; the detailed pages stay, linked from the footer.
 - It brings back from the prototype: columns by fifth with the top 1% inside the top 20%, years worked, and the yearly difference up front.
+- Animate the graphs when choices change, and match each graph to what the data supports. Show the top 0.1% and 0.01% inside the top 1% in a way a first-time viewer understands. Done as "Zoom in on the top 1%".
 - The site should end up at calculateamerica.us. Wealth and income come first; other topics (such as Medicare for All) later.
 
 ## 2026-10-21 (after launch decision)

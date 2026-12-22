@@ -225,3 +225,9 @@ input[type='range'] { accent-color: var(--panel-accent); width: 100%; }
 @media (prefers-reduced-motion: reduce) { .fifth-bar > span:not(.fifth-val) { transition: none; } }
 @media (max-width: 40rem) { .fifth-val { font-size: 0.68rem; letter-spacing: -0.03em; } }
 .site-foot p + p { padding-top: 0; }
+
+/* zoom into the top 1% */
+.zoom-line { margin: 0 0 0.4rem; font-size: 0.92rem; line-height: 1.45; }
+.zoom-bar { height: 40px; border-radius: 6px; overflow: hidden; display: flex; justify-content: flex-end; }
+.zoom-slice { display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; border-left: 2px solid var(--surface); font-variant-numeric: tabular-nums; }
+.zoom-fan { display: block; width: 100%; height: 26px; margin-bottom: 0.5rem; }
