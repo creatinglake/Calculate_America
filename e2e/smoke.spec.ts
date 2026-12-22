@@ -27,12 +27,14 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await page.getByLabel('Income per year, before taxes').fill('40,000');
   await expect(page.getByText(/instead of \$40,000/)).toBeVisible();
   await page.getByLabel('Years worked').fill('30');
-  await expect(page.getByRole('heading', { name: 'Income over 30 years' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Change in income over 30 years (before taxes)' })).toBeVisible();
   await page.getByRole('radio', { name: 'America in 1963', exact: true }).click();
   await expect(page.getByText(/^Out of every \$100 the top 0\.1% makes, the top 0\.01% would get/)).toBeVisible();
   await page.getByRole('radio', { name: /Make your own/ }).check();
   const top = page.getByLabel('Top 1%', { exact: true });
-  await top.fill('50');
+  await page.getByLabel('Bottom 20%', { exact: true }).fill('200');
+  await expect(top).toHaveValue('10');
+  await expect(page.getByText(/^Out of every \$100 made in America, the top 1% would get \$1\./)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your result: Your division' })).toBeVisible();
 });
 

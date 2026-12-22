@@ -2,8 +2,8 @@
  * The country in fifths, with the top 1% split out of the top fifth: the
  * groups the simple calculator shows and lets people set.
  */
-import { applyFactors, evenFactorsFor, type BuildResult } from './builders';
-import { binShares, type Distribution } from './distribution';
+import { deriveThresholds, type BuildResult } from './builders';
+import { binShares, width, type Distribution } from './distribution';
 import { binsInRange } from './groups';
 
 export const FIFTH_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5', 'top1'] as const;
@@ -15,6 +15,11 @@ export const FIFTH_RANGE: Record<FifthKey, readonly [number, number]> = {
   q1: [0, 0.2], q2: [0.2, 0.4], q3: [0.4, 0.6], q4: [0.6, 0.8], q5: [0.8, 0.99], top1: [0.99, 1],
 };
 
+const POP = [0.2, 0.2, 0.2, 0.2, 0.19, 0.01] as const;
+const N = POP.length;
+const TOP = N - 1;
+const EPS = 1e-9;
+
 export function fifthShares(d: Distribution): FifthShares {
   const s = binShares(d);
   const out = {} as FifthShares;
@@ -22,35 +27,100 @@ export function fifthShares(d: Distribution): FifthShares {
   return out;
 }
 
-/** The same method as fromGroupShares, for fifths. */
+/**
+ * Build a distribution with these group shares, keeping the average of
+ * `reference`. Inside a group, incomes keep the reference's pattern around the
+ * group's average. Where two neighbouring groups are too close for that (the
+ * top of one would pass the bottom of the next), the spread inside both is
+ * narrowed just enough. So every ordered set of shares works, down to
+ * everyone having the same.
+ */
 export function fromFifthShares(reference: Distribution, target: FifthShares): BuildResult {
   const v = FIFTH_KEYS.map((k) => target[k]);
-  if (Math.abs(v.reduce((a, b) => a + b, 0) - 1) > 1e-6 || v.some((x) => x < 0)) return { ok: false, reason: 'sum' };
-  const per = FIFTH_KEYS.map((k) => target[k] / (FIFTH_RANGE[k][1] - FIFTH_RANGE[k][0]));
-  if (per.some((x, i) => i > 0 && x <= per[i - 1]!)) return { ok: false, reason: 'order' };
-  return applyFactors(reference, evenFactorsFor(reference, FIFTH_KEYS.map((k) => FIFTH_RANGE[k]), v));
+  if (Math.abs(v.reduce((a, b) => a + b, 0) - 1) > 1e-6 || v.some((x) => x < -EPS)) return { ok: false, reason: 'sum' };
+  const shares = binShares(reference);
+  const bins = FIFTH_KEYS.map((k) => binsInRange(reference.p0, reference.p1, FIFTH_RANGE[k]));
+  let mean = 0;
+  for (let i = 0; i < reference.avg.length; i++) mean += width(reference, i) * reference.avg[i]!;
+  const M = v.map((x, g) => (x / POP[g]!) * mean);
+  if (M.some((x, g) => g > 0 && x < M[g - 1]! - 1e-6 * mean)) return { ok: false, reason: 'order' };
+  // Each bin's income relative to its group's average, in the reference.
+  const rel = bins.map((idx, g) => {
+    const share = idx.reduce((a, i) => a + shares[i]!, 0);
+    return idx.map((i) => reference.avg[i]! / ((share / POP[g]!) * mean));
+  });
+  // How much of the usual spread fits at each edge between groups.
+  const fit = M.slice(1).map((upper, g) => {
+    const lower = M[g]!;
+    const need = lower * (rel[g]![rel[g]!.length - 1]! - 1) + upper * (1 - rel[g + 1]![0]!);
+    return need <= 0 ? 1 : Math.min(1, Math.max(0, upper - lower) / need);
+  });
+  const avg = new Array<number>(reference.avg.length).fill(0);
+  bins.forEach((idx, g) => {
+    const spread = Math.min(fit[g - 1] ?? 1, fit[g] ?? 1);
+    idx.forEach((i, j) => { avg[i] = M[g]! * (1 + spread * (rel[g]![j]! - 1)); });
+  });
+  // Remove rounding-size dips.
+  for (let i = 1; i < avg.length; i++) avg[i] = Math.max(avg[i]!, avg[i - 1]!);
+  return { ok: true, dist: { p0: reference.p0, p1: reference.p1, avg, thr: deriveThresholds(avg) } };
 }
 
-function setShare(s: FifthShares, key: FifthKey, value: number): FifthShares {
-  const rest = 1 - s[key];
-  const out = { ...s, [key]: value };
-  for (const k of FIFTH_KEYS) if (k !== key) out[k] = (s[k] / rest) * (1 - value);
-  return out;
+/** The level x at which f, a rising function, reaches `goal`. */
+function solve(f: (x: number) => number, goal: number, lo: number, hi: number): number {
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (f(mid) < goal) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }
 
 /**
- * Move one group's share; the others give or take in proportion. The move
- * stops at the last share that still leaves every group better off per person
- * than the one below it, so the sliders can't reach an impossible division.
+ * Move one group's share. Working in income per person:
+ *
+ * - Raising a group takes from the top 1%. Once the top 1% has no more per
+ *   person than the group below it, the two go down together, and so on. A
+ *   group that would be passed is carried up instead.
+ * - Lowering a group gives to the top 1%. Poorer groups that would be left
+ *   with more are carried down.
+ * - Lowering the top 1% shares the money evenly among everyone else; raising
+ *   it takes the same percentage from everyone else.
+ *
+ * Every other group stays where it is. The result is always in order, and
+ * raising the bottom fifth to 20% makes everyone equal.
  */
-export function moveFifth(reference: Distribution, s: FifthShares, key: FifthKey, value: number): FifthShares {
-  const works = (v: number) => fromFifthShares(reference, setShare(s, key, v)).ok;
-  if (works(value)) return setShare(s, key, value);
-  let good = s[key], bad = value;
-  for (let i = 0; i < 12; i++) {
-    const mid = (good + bad) / 2;
-    if (works(mid)) good = mid;
-    else bad = mid;
+export function moveFifth(s: FifthShares, key: FifthKey, value: number): FifthShares {
+  const k = FIFTH_KEYS.indexOf(key);
+  const m = FIFTH_KEYS.map((g, i) => s[g] / POP[i]!);
+  const total = (x: readonly number[]) => x.reduce((a, b, i) => a + b * POP[i]!, 0);
+  const want = Math.max(0, value) / POP[k]!;
+  let out: number[];
+  if (k === TOP) {
+    if (want >= m[TOP]!) {
+      const top = Math.min(want, 1 / POP[TOP]!);
+      const scale = (1 - top * POP[TOP]!) / (1 - m[TOP]! * POP[TOP]!);
+      out = m.map((x, i) => (i === TOP ? top : x * scale));
+    } else {
+      const top = Math.max(1, want);
+      const lift = (c: number) => m.map((x, i) => (i === TOP ? top : Math.min(top, x + c)));
+      out = lift(solve((c) => total(lift(c)), 1, 0, top));
+    }
+  } else if (want >= m[k]!) {
+    const below = m.slice(0, k).reduce((a, x, i) => a + x * POP[i]!, 0);
+    const people = POP.slice(k).reduce((a, b) => a + b, 0);
+    // At most, this group and everyone above it end up level.
+    const level = Math.min(want, (1 - below) / people);
+    const cap = (c: number) => m.map((x, i) => (i < k ? x : i === k ? level : Math.min(Math.max(x, level), c)));
+    out = cap(solve((c) => total(cap(c)), 1, level, Math.max(level, m[TOP]!)));
+  } else {
+    out = m.map((x, i) => (i <= k ? Math.min(x, want) : x));
+    out[TOP] = (1 - total(out.map((x, i) => (i === TOP ? 0 : x)))) / POP[TOP]!;
   }
-  return setShare(s, key, good);
+  const sum = total(out);
+  return Object.fromEntries(FIFTH_KEYS.map((g, i) => [g, (out[i]! * POP[i]!) / sum])) as FifthShares;
 }
+
+/** The most (and least) each group can have while incomes stay in order. */
+export const FIFTH_LIMITS: Record<FifthKey, readonly [number, number]> = {
+  q1: [0, 0.2], q2: [0, 0.25], q3: [0, 1 / 3], q4: [0, 0.5], q5: [0, 0.95], top1: [0.01, 1],
+};

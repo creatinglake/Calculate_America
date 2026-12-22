@@ -28,20 +28,20 @@ export function WorkingLife({ rows: target, source }: { rows: Row[]; source: str
   };
   const table = (
     <table className="data-table">
-      <thead><tr><th scope="col">By the end of</th><th scope="col">Income added up</th><th scope="col">Wealth from saving</th></tr></thead>
+      <thead><tr><th scope="col">By the end of</th><th scope="col">Change in income, added up</th><th scope="col">Change in wealth from investing</th></tr></thead>
       <tbody>{rows.map((r) => <tr key={r.year}><th scope="row">{r.year}</th><td>{moneyDiff(r.total)}</td><td>{moneyDiff(r.wealth)}</td></tr>)}</tbody>
     </table>
   );
   return (
     <ChartFrame title="How it adds up over your working years" description="The difference from what you'd have had, year by year. Move across the chart to see any year." table={table}>
       <ul className="legend-row">
-        <li><span aria-hidden className="sw" style={{ background: 'var(--line-base)' }} />Income added up</li>
-        <li><span aria-hidden className="sw" style={{ background: 'var(--text)' }} />Wealth from saving</li>
+        <li><span aria-hidden className="sw" style={{ background: 'var(--line-base)' }} />Change in income, added up</li>
+        <li><span aria-hidden className="sw" style={{ background: 'var(--text)' }} />Change in wealth from investing</li>
         <li className="tabular"><strong>{at.year}: {moneyDiff(at.total)} income, {moneyDiff(at.wealth)} wealth</strong></li>
       </ul>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ marginTop: '0.75rem', touchAction: 'pan-y' }} role="img"
         onPointerMove={move} onPointerLeave={() => setHover(null)}
-        aria-label={`From ${first} to ${last} the income difference adds up to ${moneyDiff(at.total)} and wealth from saving reaches ${moneyDiff(at.wealth)}`}>
+        aria-label={`From ${first} to ${last} the income difference adds up to ${moneyDiff(at.total)} and wealth from investing reaches ${moneyDiff(at.wealth)}`}>
         {y.ticks(4).map((t) => (
           <g key={t}>
             <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--axis)' : 'var(--gridline)'} />

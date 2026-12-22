@@ -280,7 +280,7 @@ export function Methods() {
         <Section id="wealth-link-h" title="From income to wealth">
           <p className="sub">
             Each year's income difference is multiplied by a saving rate s (default 10%) and added to a balance that earns
-            a real return r (default 3% a year after inflation):
+            a real return r (3% a year after inflation by default in the detailed calculator, 7% in the simple one):
           </p>
           <Formula>balance(year) = balance(year − 1) × (1 + r) + s × difference(year)</Formula>
           <p className="sub">The rate and return are assumptions you can change, not predictions.</p>
@@ -358,12 +358,19 @@ export function Methods() {
             The first page uses the same steps with one income box. The income is treated as wages, scaled as above to find
             your percentile (a couple's income is split between two adults). Results are then scaled back, so they are in
             the same terms as the pay you typed. The total over your working years is the career calculation above for the
-            latest N years of data, ending in {v.latest}, and the wealth figure uses the saving rate you set and a 3% return.
+            latest N years of data, ending in {v.latest}, and the wealth figure uses the
+            share you choose to invest and a steady 7% a year. That is a rough long-run S&amp;P 500 average after inflation
+            with dividends reinvested: Aswath Damodaran's tables at NYU Stern show about 10% a year for 1928 to 2025, and
+            prices rose about 3% a year. It is not year-by-year history or a promise, and fees and taxes would lower it.
           </p>
           <p className="sub">
             "Make your own" divides the country into fifths, with the top 1% separate from the rest of the top fifth, and
-            uses the group slider method above. A slider stops at the last setting that keeps every group ahead of the one
-            below it.
+            always keeps the average income the same. Raising a group takes from the top 1% until the top 1% has no more per
+            person than the group below it; then those two go down together, and so on. A group that would be passed is
+            carried up too. Lowering a group gives to the top 1%. Lowering the top 1% shares the money evenly per person
+            among everyone else, and raising it takes the same percentage from everyone else. Inside a group, incomes keep
+            today's pattern around the group's average. Where two groups are too close together for that, the spread inside
+            both is narrowed just enough to keep incomes rising from bottom to top.
           </p>
         </Section>
 

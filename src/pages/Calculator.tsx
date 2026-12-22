@@ -3,27 +3,25 @@
  * the country's income; the result is what that would have meant for you.
  */
 import { useId, useMemo, useState } from 'react';
-import { DEFAULT_REAL_RETURN, DEFAULT_SAVE_RATE, FIFTH_KEYS, fifthShares, fromFifthShares, moveFifth, type FifthKey, type FifthShares } from '../engine';
+import { DEFAULT_SAVE_RATE, SP500_REAL_RETURN, fifthShares, type FifthShares } from '../engine';
 import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
 import { TopZoom } from '../charts/TopZoom';
 import { WorkingLife } from '../charts/WorkingLife';
+import { FifthSliders } from '../components/FifthSliders';
 import { parseAmount } from '../components/IncomeForm';
 import { distributionFor, prepare, simpleResult, type Choice } from '../model/simple';
 import { useTween } from '../ui/useTween';
-import { money, moneyDiff, pct, percentAbove } from '../ui/format';
+import { money, moneyDiff, percentAbove } from '../ui/format';
 
 const CHOICES: { key: Choice; title: string; note: string }[] = [
   { key: '1963', title: 'America in 1963', note: 'When the middle got a bigger share' },
   { key: '1980', title: 'America in 1980', note: 'Before the top pulled away' },
   { key: 'SE', title: 'Sweden today', note: 'One of the more equal rich countries' },
-  { key: 'equal', title: 'Everyone equal', note: 'A reference point, not a proposal' },
+  { key: 'equal', title: 'Everyone equal', note: 'Every adult gets the same amount' },
   { key: 'custom', title: 'Make your own', note: 'Set what each group gets' },
 ];
-const FIFTH_LABEL: Record<FifthKey, string> = {
-  q1: 'Bottom 20%', q2: 'Second 20%', q3: 'Middle 20%', q4: 'Fourth 20%', q5: 'Top 20%, except the top 1%', top1: 'Top 1%',
-};
 const MAX_YEARS = 50;
 
 export function Calculator() {
@@ -46,7 +44,7 @@ export function Calculator() {
   const valid = Number.isFinite(amount) && amount > 0;
   const result = useMemo(
     () => (data && scenario && valid
-      ? simpleResult(data, scenario, { income: amount, couple, years, saveRate: save, realReturn: DEFAULT_REAL_RETURN })
+      ? simpleResult(data, scenario, { income: amount, couple, years, saveRate: save, realReturn: SP500_REAL_RETURN })
       : null),
     [data, scenario, valid, amount, couple, years, save],
   );
@@ -64,6 +62,7 @@ export function Calculator() {
   if (!data || !scenario) return <>{intro}<p className="sub">Loading the data…</p></>;
 
   const label = choice === 'custom' ? 'Your division' : CHOICES.find((c) => c.key === choice)!.title;
+  const todayShares = fifthShares(data.today);
   const wid = 'Source: World Inequality Database, income before taxes, adults 20 and over.';
   const about: Record<Choice, string> = {
     '1963': `${wid} Both years are measured the same way.`,
@@ -75,8 +74,7 @@ export function Calculator() {
   const pick = (c: Choice) => {
     if (c === 'custom' && choice !== 'custom') {
       // Start from what's on screen, so it can be adjusted from there.
-      const start = fifthShares(scenario);
-      setCustom(fromFifthShares(data.today, start).ok ? start : fifthShares(data.today));
+      setCustom(fifthShares(scenario));
     }
     setChoice(c);
   };
@@ -125,23 +123,17 @@ export function Calculator() {
               ))}
             </div>
             {choice === 'custom' && custom && (
-              <div style={{ marginTop: '1rem' }}>
-                <p className="hint field">Share of the country's income each group gets. The rest adjust so it always adds up to 100%.</p>
-                {FIFTH_KEYS.map((k) => (
-                  <div key={k} className="field">
-                    <div className="slider-row">
-                      <label htmlFor={`${id}-${k}`}>{FIFTH_LABEL[k]}</label>
-                      <output htmlFor={`${id}-${k}`} className="tabular">{pct(custom[k])}</output>
-                    </div>
-                    <input id={`${id}-${k}`} type="range" min={0} max={700} value={Math.round(custom[k] * 1000)}
-                      onChange={(e) => setCustom(moveFifth(data.today, custom, k, Number(e.target.value) / 1000))} />
-                  </div>
-                ))}
-                <p className="hint">A slider stops where a poorer group would start to earn more per person than a richer one.</p>
-              </div>
+              <FifthSliders shares={custom} today={todayShares} onChange={setCustom} />
             )}
           </section>
         </div>
+
+        {result && (
+          <a className="peek" href={`#${id}-res`} onClick={(e) => { e.preventDefault(); document.getElementById(`${id}-res`)?.scrollIntoView({ block: 'center' }); }}>
+            <span><strong data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</strong> this year</span>
+            <span><strong data-negative={tone(result.total)}>{moneyDiff(total)}</strong> over {years} {years === 1 ? 'year' : 'years'}</span>
+          </a>
+        )}
 
         <div className="stack">
           {!result ? <p className="card">Enter your income to see your result.</p> : (
@@ -158,16 +150,16 @@ export function Calculator() {
               </p>
               <div className="tiles">
                 <div className="tile">
-                  <h3 className="kpi-label">Income over {years} {years === 1 ? 'year' : 'years'}</h3>
+                  <h3 className="kpi-label">Change in income over {years} {years === 1 ? 'year' : 'years'} (before taxes)</h3>
                   <p className="tile-num" data-negative={tone(result.total)}>{moneyDiff(total)}</p>
-                  <p className="fine">Every year's difference, added up.</p>
+                  <p className="fine">Each year's change, added up.</p>
                 </div>
                 <div className="tile">
-                  <h3 className="kpi-label">Wealth from saving {Math.round(save * 100)}% of it</h3>
+                  <h3 className="kpi-label">Change in wealth today if you'd invested {Math.round(save * 100)}% of it in the S&amp;P 500</h3>
                   <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</p>
-                  <input type="range" min={0} max={100} step={5} value={Math.round(save * 100)} aria-label="Share of the difference saved"
+                  <input type="range" min={0} max={100} step={5} value={Math.round(save * 100)} aria-label="Share of the difference invested"
                     aria-valuetext={`${Math.round(save * 100)}%`} onChange={(e) => setSave(Number(e.target.value) / 100)} />
-                  <p className="fine">Slide to save more or less. Grows {Math.round(DEFAULT_REAL_RETURN * 100)}% a year after inflation.</p>
+                  <p className="fine">Slide to invest more or less. Assumes {Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
                 </div>
               </div>
               {mixed && (
@@ -178,14 +170,15 @@ export function Calculator() {
               )}
             </section>
           )}
-          <FifthColumns today={fifthShares(data.today)} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} />
+          <FifthColumns today={todayShares} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} />
           <TopZoom today={data.today} scenario={scenario} year={data.year} label={label} custom={choice === 'custom'} dollars={data.cpiRatio} source={about[choice]} />
-          {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line is your own extra savings, not data on who owns what.`} />}
+          {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line assumes a steady 7% a year, not actual S&P 500 history.`} />}
           <details className="card how">
             <summary>How this is worked out</summary>
             <ul className="sub">
               <li>We find your place among American adults in {data.year}, the latest year with full data, and look up what someone in that place would get if the same total income were divided the other way.</li>
               <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
+              <li>The wealth figure invests part of each year's change and grows it {Math.round(SP500_REAL_RETURN * 100)}% a year, roughly what the S&amp;P 500 has returned since 1928 after inflation with dividends reinvested (NYU Stern, Damodaran). The change is before taxes, so what you could really invest would be smaller.</li>
               <li>It assumes you kept the same place in line all along, and that the economy would have been the same size.</li>
               <li>Incomes at the very top are estimated from tax records and national accounts (World Inequality Database). Another research team finds a smaller top 1% share; Methods compares the two.</li>
               <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>

@@ -52,6 +52,12 @@ export function rankInWords(percentile: number, income: number, median: number) 
 /** Default assumptions for the income-to-wealth link (plan section 8). */
 export const DEFAULT_SAVE_RATE = 0.1;
 export const DEFAULT_REAL_RETURN = 0.03;
+/**
+ * Rough long-run S&P 500 return after inflation, dividends reinvested.
+ * Damodaran (NYU Stern) 1928-2025: 10.0% a year before inflation; consumer
+ * prices rose about 3% a year over the same period.
+ */
+export const SP500_REAL_RETURN = 0.07;
 
 export interface Accumulation {
   /** Wealth at the end of the last year, in real dollars. */

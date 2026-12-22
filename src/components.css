@@ -231,3 +231,18 @@ input[type='range'] { accent-color: var(--panel-accent); width: 100%; }
 .zoom-bar { height: 40px; border-radius: 6px; overflow: hidden; display: flex; justify-content: flex-end; }
 .zoom-slice { display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; border-left: 2px solid var(--surface); font-variant-numeric: tabular-nums; }
 .zoom-fan { display: block; width: 100%; height: 26px; margin-bottom: 0.5rem; }
+
+/* make your own, and touch */
+.own { margin-top: 1rem; }
+.own > .hint { margin-bottom: 0.9rem; }
+.own output small { font-weight: 500; color: var(--panel-muted); margin-left: 0.35rem; }
+.own-reset { margin-top: 0.9rem; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--panel-text); background: var(--seg-bg); border: 1px solid var(--panel-border); border-radius: 999px; padding: 0.55rem 1rem; cursor: pointer; }
+input[type='range'] { touch-action: pan-y; }
+@media (pointer: coarse) { input[type='range'] { height: 2.25rem; margin: 0; } .money-in input { font-size: 1.2rem; } }
+/* On phones the result is below the choices, so keep the headline in view. */
+.peek { display: none; }
+@media (max-width: 63.99rem) {
+  .peek { position: sticky; bottom: 0.5rem; z-index: 4; display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 1rem; border-radius: 12px; background: var(--accent); color: var(--accent-text); text-decoration: none; font-size: 0.88rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
+  .peek strong { display: block; font-size: 1.2rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .peek span { flex: 1; }
+}
