@@ -6,6 +6,7 @@
 import type { FifthShares } from '../engine';
 import { pct } from '../ui/format';
 import { ChartFrame } from './ChartFrame';
+import { CompareTable } from './CompareTable';
 
 const COLUMNS = ['q1', 'q2', 'q3', 'q4', 'top20'] as const;
 type Column = (typeof COLUMNS)[number];
@@ -14,8 +15,10 @@ const HEIGHT = 220;
 
 const shareOf = (s: FifthShares, c: Column) => (c === 'top20' ? s.q5 + s.top1 : s[c]);
 
-export function FifthColumns({ today, scenario, year, label, percentile, source }: {
+export function FifthColumns({ today, scenario, year, label, percentile, source, average, adults }: {
   today: FifthShares; scenario: FifthShares; year: number; label: string; percentile: number | null; source: string;
+  /** Average income per adult in the data, and how many adults. */
+  average: number; adults: number;
 }) {
   const max = Math.max(...COLUMNS.flatMap((c) => [shareOf(today, c), shareOf(scenario, c)]));
   const mine = percentile === null ? -1 : Math.min(4, Math.floor(percentile * 5));
@@ -32,15 +35,13 @@ export function FifthColumns({ today, scenario, year, label, percentile, source 
     );
   };
   const table = (
-    <table className="data-table">
-      <thead><tr><th scope="col">Group</th><th scope="col">Today ({year})</th><th scope="col">{label}</th></tr></thead>
-      <tbody>
-        {COLUMNS.map((c) => (
-          <tr key={c}><th scope="row">{LABEL[c]}</th><td>{pct(shareOf(today, c))}</td><td>{pct(shareOf(scenario, c))}</td></tr>
-        ))}
-        <tr><th scope="row">Top 1% (inside the top 20%)</th><td>{pct(today.top1)}</td><td>{pct(scenario.top1)}</td></tr>
-      </tbody>
-    </table>
+    <>
+      <CompareTable average={average} adults={adults} year={year} label={label} rows={[
+        ...COLUMNS.map((c) => ({ name: LABEL[c], size: 0.2, now: shareOf(today, c), then: shareOf(scenario, c) })),
+        { name: 'Top 1%', size: 0.01, now: today.top1, then: scenario.top1, color: 'var(--g-t09)' },
+      ]} />
+      <p className="fine table-note">The top 1% is part of the top 20%. Adults only, in {year} dollars.</p>
+    </>
   );
   return (
     <ChartFrame

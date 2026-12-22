@@ -3,6 +3,7 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- Comparison tables must show the same things in the same units for today and the chosen division: total money, percent of all income, and what each person makes.
 - Income: a slider as well as a box to type in. Explain what "a couple's income" does, since the changing result was confusing.
 - The top 1% section "needs work visually". Now a table: top 1%, 0.1%, 0.01% and billionaires, with each group's total and per-person amount, beside a typical adult, for wealth and income.
 - The wealth card should start at 50% of the extra income invested, not 10%. The slider stays.

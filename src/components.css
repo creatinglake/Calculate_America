@@ -302,3 +302,12 @@ input[type='range'] { touch-action: pan-y; }
 .top-bar { display: block; height: 6px; margin-top: 0.4rem; border-radius: 3px; background: var(--border); overflow: hidden; }
 .top-bar span { display: block; height: 100%; background: var(--c); }
 @media (max-width: 24rem) { .top-table tbody th { font-size: 0.82rem; } .top-table td strong { font-size: 0.9rem; } .top-table small { font-size: 0.72rem; } }
+.top-table.compare th, .top-table.compare td, .top-table.compare th:first-child { width: 50%; padding-left: 0.8rem; }
+.compare tbody { border-top: 1px solid var(--border); box-shadow: inset 4px 0 0 var(--c, transparent); }
+.top-table.compare tbody tr { border-top: 0; }
+.top-table.compare tbody th { padding-bottom: 0.1rem; box-shadow: none; }
+.top-table.compare th small { display: inline; margin-left: 0.3rem; }
+.top-table.compare tbody td { padding-top: 0.25rem; }
+.compare .each { display: block; font-size: 0.95rem; font-weight: 600; }
+.top-table.compare .each small { display: inline; }
+.table-note { padding: 0 0.8rem 0.6rem; }

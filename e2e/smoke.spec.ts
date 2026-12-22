@@ -34,15 +34,15 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await page.getByLabel('Years worked').fill('30');
   await expect(page.getByRole('heading', { name: 'Change in income over 30 years (before taxes)' })).toBeVisible();
   await expect(page.getByRole('heading', { name: "Change in wealth today if you'd invested 50% of it in the S&P 500" })).toBeVisible();
-  await page.getByRole('radio', { name: 'America in 1963', exact: true }).click();
+  await page.getByRole('radio', { name: /^America in 1963/ }).check();
   const inside = page.getByRole('region', { name: 'Inside the top 1%' });
-  await inside.getByRole('radio', { name: 'Wealth today' }).click();
+  await inside.getByRole('radio', { name: 'Wealth' }).click();
   await expect(inside.getByRole('row', { name: /Billionaires.*735 people.*trillion/ })).toBeVisible();
   await page.getByRole('radio', { name: /Make your own/ }).check();
   const top = page.getByLabel('Top 1%', { exact: true });
   await page.getByLabel('Bottom 20%', { exact: true }).fill('200');
   await expect(top).toHaveValue('10');
-  await expect(inside.getByRole('row', { name: /Top 1%.*1\.0% of it all.*same as typical/ })).toBeVisible();
+  await expect(inside.getByRole('row', { name: /\$4\.83 trillion.*20\.7% of all income.*\$0\.23 trillion.*\$89,400 each.*1\.0% of all income/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your result: Your division' })).toBeVisible();
 });
 

@@ -3,7 +3,7 @@
  * the country's income; the result is what that would have meant for you.
  */
 import { useId, useMemo, useState } from 'react';
-import { SP500_REAL_RETURN, fifthShares, fromDataFile, type FifthShares } from '../engine';
+import { SP500_REAL_RETURN, fifthShares, fromDataFile, mean, type FifthShares } from '../engine';
 import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
@@ -67,6 +67,7 @@ export function Calculator() {
 
   const label = choice === 'custom' ? 'Your division' : CHOICES.find((c) => c.key === choice)!.title;
   const todayShares = fifthShares(data.today);
+  const adults = data.file.adults![String(data.year)]!;
   const wid = 'Source: World Inequality Database, income before taxes, adults 20 and over.';
   const about: Record<Choice, string> = {
     '1963': `${wid} Both years are measured the same way.`,
@@ -179,8 +180,8 @@ export function Calculator() {
               )}
             </section>
           )}
-          <FifthColumns today={todayShares} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} />
-          <TopTable income={data.today} scenario={scenario} wealth={wealthNow} adults={ptinc.data!.adults![String(data.year)]!} year={data.year} label={label} custom={choice === 'custom'} source={about[choice]} />
+          <FifthColumns today={todayShares} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} average={mean(data.today)} adults={adults} />
+          <TopTable income={data.today} scenario={scenario} wealth={wealthNow} adults={adults} year={data.year} label={label} custom={choice === 'custom'} source={about[choice]} />
           {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line assumes a steady 7% a year, not actual S&P 500 history.`} />}
           <details className="card how">
             <summary>How this is worked out</summary>
