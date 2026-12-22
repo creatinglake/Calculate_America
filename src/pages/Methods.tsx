@@ -279,7 +279,7 @@ export function Methods() {
 
         <Section id="wealth-link-h" title="From income to wealth">
           <p className="sub">
-            Each year's income difference is multiplied by a saving rate s (default 10%) and added to a balance that earns
+            Each year's income difference is multiplied by a saving rate s (10% by default in the detailed calculator, 50% in the simple one) and added to a balance that earns
             a real return r (3% a year after inflation by default in the detailed calculator, 7% in the simple one):
           </p>
           <Formula>balance(year) = balance(year − 1) × (1 + r) + s × difference(year)</Formula>
@@ -359,7 +359,7 @@ export function Methods() {
             your percentile (a couple's income is split between two adults). Results are then scaled back, so they are in
             the same terms as the pay you typed. The total over your working years is the career calculation above for the
             latest N years of data, ending in {v.latest}, and the wealth figure uses the
-            share you choose to invest and a steady 7% a year. That is a rough long-run S&amp;P 500 average after inflation
+            share you choose to invest (50% to start) and a steady 7% a year. That is a rough long-run S&amp;P 500 average after inflation
             with dividends reinvested: Aswath Damodaran's tables at NYU Stern show about 10% a year for 1928 to 2025, and
             prices rose about 3% a year. It is not year-by-year history or a promise, and fees and taxes would lower it.
           </p>

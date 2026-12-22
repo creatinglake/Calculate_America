@@ -3,7 +3,7 @@
  * the country's income; the result is what that would have meant for you.
  */
 import { useId, useMemo, useState } from 'react';
-import { DEFAULT_SAVE_RATE, SP500_REAL_RETURN, fifthShares, type FifthShares } from '../engine';
+import { SP500_REAL_RETURN, fifthShares, type FifthShares } from '../engine';
 import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
@@ -23,6 +23,8 @@ const CHOICES: { key: Choice; title: string; note: string }[] = [
   { key: 'custom', title: 'Make your own', note: 'Set what each group gets' },
 ];
 const MAX_YEARS = 50;
+/** Share of the extra income invested, until the person moves the slider. */
+const DEFAULT_INVESTED = 0.5;
 
 export function Calculator() {
   const id = useId();
@@ -33,7 +35,7 @@ export function Calculator() {
   const [years, setYears] = useState(20);
   const [choice, setChoice] = useState<Choice>('1963');
   const [custom, setCustom] = useState<FifthShares | null>(null);
-  const [save, setSave] = useState(DEFAULT_SAVE_RATE);
+  const [save, setSave] = useState(DEFAULT_INVESTED);
 
   const data = useMemo(
     () => (ptinc.data && comparisons.data && macro.data ? prepare(ptinc.data, comparisons.data, macro.data) : null),

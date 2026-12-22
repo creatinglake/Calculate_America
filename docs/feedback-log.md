@@ -3,6 +3,7 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- The wealth card should start at 50% of the extra income invested, not 10%. The slider stays.
 - "Make your own": 20% should sit at the same place on every slider, and "Rest of the top 20%" maxing out at 19% was confusing. All sliders now share one scale with an "equal" mark at 20%, and there is a full "Top 20%" slider with the top 1% inside it.
 - **Name:** considering "Your Share" instead of "Fair Share", because "fair" implies a judgment, with a pie icon instead of bars. Trying both on the branch; not yet decided.
 - **Trade-offs page:** wants an honest write-up of the deadweight losses of redistribution, how more equal countries have grown, and top tax rates through US history, for people who want to dig deeper (not on the front page). Drafted at `/tradeoffs/` for Adam and James to review.
