@@ -9,7 +9,7 @@ import { ChartFrame } from './ChartFrame';
 type Row = { year: number; total: number; wealth: number };
 const H = 240, M = { top: 12, right: 14, bottom: 26, left: 56 };
 
-export function WorkingLife({ rows: target }: { rows: Row[] }) {
+export function WorkingLife({ rows: target, source }: { rows: Row[]; source: string }) {
   const shown = useTween(target.flatMap((r) => [r.total, r.wealth]));
   const rows = target.map((r, i) => ({ year: r.year, total: shown[2 * i]!, wealth: shown[2 * i + 1]! }));
   // Narrower drawing on phones, so the axis text stays readable.
@@ -35,8 +35,8 @@ export function WorkingLife({ rows: target }: { rows: Row[] }) {
   return (
     <ChartFrame title="How it adds up over your working years" description="The difference from what you'd have had, year by year. Move across the chart to see any year." table={table}>
       <ul className="legend-row">
-        <li><span aria-hidden className="sw" style={{ background: 'var(--line-now)' }} />Income added up</li>
-        <li><span aria-hidden className="sw" style={{ background: 'var(--line-base)' }} />Wealth from saving</li>
+        <li><span aria-hidden className="sw" style={{ background: 'var(--line-base)' }} />Income added up</li>
+        <li><span aria-hidden className="sw" style={{ background: 'var(--text)' }} />Wealth from saving</li>
         <li className="tabular"><strong>{at.year}: {moneyDiff(at.total)} income, {moneyDiff(at.wealth)} wealth</strong></li>
       </ul>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ marginTop: '0.75rem', touchAction: 'pan-y' }} role="img"
@@ -53,7 +53,7 @@ export function WorkingLife({ rows: target }: { rows: Row[] }) {
         ))}
         {hover !== null && <line x1={x(at.year)} x2={x(at.year)} y1={M.top} y2={H - M.bottom} stroke="var(--axis)" />}
         {(['total', 'wealth'] as const).map((k) => {
-          const color = k === 'total' ? 'var(--line-now)' : 'var(--line-base)';
+          const color = k === 'total' ? 'var(--line-base)' : 'var(--text)';
           return (
             <g key={k}>
               <path d={path(k)} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
@@ -62,6 +62,7 @@ export function WorkingLife({ rows: target }: { rows: Row[] }) {
           );
         })}
       </svg>
+      <p className="fine">{source}</p>
     </ChartFrame>
   );
 }

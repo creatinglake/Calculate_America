@@ -2,7 +2,7 @@
  * The top 1%, magnified in steps. Each bar is the highlighted slice of the bar
  * above, stretched to full width, so groups too small to see stay readable.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { mean, topShare, type Distribution } from '../engine';
 import { money, pct } from '../ui/format';
 import { useTween } from '../ui/useTween';
@@ -20,17 +20,25 @@ function versusAverage(n: number): string {
   return `about ${Number(n.toPrecision(2)).toLocaleString('en-US')} times the average income`;
 }
 
-export function TopZoom({ today, scenario, year, label, custom, dollars }: {
+export function TopZoom({ today, scenario, year, label, custom, dollars, source }: {
   today: Distribution; scenario: Distribution; year: number; label: string; custom: boolean;
   /** Today's dollars per data dollar. */
   dollars: number;
+  source: string;
 }) {
   const [which, setWhich] = useState<'today' | 'scenario'>('today');
+  // Follow a newly picked division, so the bars move with everything else.
+  const seen = useRef(label);
+  useEffect(() => {
+    if (seen.current !== label) setWhich('scenario');
+    seen.current = label;
+  }, [label]);
   const d = which === 'today' ? today : scenario;
   const shares = TOPS.map((t) => topShare(d, t.top));
   const parts = shares.map((s, i) => (i === 0 ? s : s / shares[i - 1]!));
   const shown = useTween(parts);
   const all = { today: TOPS.map((t) => topShare(today, t.top)), scenario: TOPS.map((t) => topShare(scenario, t.top)) };
+  const get = which === 'today' ? 'gets' : 'would get';
   const average = mean(today) * dollars;
   const table = (
     <table className="data-table">
@@ -51,7 +59,7 @@ export function TopZoom({ today, scenario, year, label, custom, dollars }: {
   return (
     <ChartFrame
       title="Zoom in on the top 1%"
-      description="The very top is too small to see in the chart above, so each bar here enlarges the colored slice of the bar before it."
+      description="The very top is too small to see in the chart above, so each bar here takes the colored slice of the bar before it and stretches it to full width."
       table={table}
       tools={
         <div role="radiogroup" aria-label="Which division to show" className="pill-opts">
@@ -71,13 +79,14 @@ export function TopZoom({ today, scenario, year, label, custom, dollars }: {
         return (
           <div key={t.name}>
             <p className="zoom-line">
-              <strong>The {t.name}</strong> ({t.people}) get{' '}
-              <strong>{text} of {whole}</strong>
-              {prev && <>, or {pct(shares[i]!)} of everyone's</>}. Each makes {versusAverage(shares[i]! / t.top)}, on average.
+              Out of every $100 {prev ? `the ${prev.name} makes` : 'made in America'}, the <strong>{t.name}</strong> {get}{' '}
+              <strong>${Math.round(parts[i]! * 100)}</strong>. That's {t.people}
+              {prev && <>, with {pct(shares[i]!)} of the whole country's income</>}. Their average is{' '}
+              {versusAverage(shares[i]! / t.top)}.
             </p>
             <div className="zoom-bar" role="img" aria-label={`${t.name}: ${text} of ${whole}`}
               style={{ background: prev ? prev.color : 'var(--border)' }}>
-              <span className="zoom-slice" style={{ width: `${w}%`, background: t.color, color: t.ink }}>{shown[i]! > 0.09 ? text : ''}</span>
+              <span className="zoom-slice" style={{ width: `${w}%`, background: t.color, color: t.ink }}>{shown[i]! > 0.09 ? `$${Math.round(shown[i]! * 100)}` : ''}</span>
             </div>
             {i < TOPS.length - 1 && (
               <svg className="zoom-fan" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden>
@@ -90,6 +99,7 @@ export function TopZoom({ today, scenario, year, label, custom, dollars }: {
       {which === 'scenario' && custom && (
         <p className="fine">You set the top 1%'s share. How it splits up inside the top 1% follows today's pattern.</p>
       )}
+      <p className="fine">{source}</p>
     </ChartFrame>
   );
 }

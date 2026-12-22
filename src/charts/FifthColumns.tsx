@@ -14,8 +14,8 @@ const HEIGHT = 220;
 
 const shareOf = (s: FifthShares, c: Column) => (c === 'top20' ? s.q5 + s.top1 : s[c]);
 
-export function FifthColumns({ today, scenario, year, label, percentile }: {
-  today: FifthShares; scenario: FifthShares; year: number; label: string; percentile: number | null;
+export function FifthColumns({ today, scenario, year, label, percentile, source }: {
+  today: FifthShares; scenario: FifthShares; year: number; label: string; percentile: number | null; source: string;
 }) {
   const max = Math.max(...COLUMNS.flatMap((c) => [shareOf(today, c), shareOf(scenario, c)]));
   const mine = percentile === null ? -1 : Math.min(4, Math.floor(percentile * 5));
@@ -65,6 +65,7 @@ export function FifthColumns({ today, scenario, year, label, percentile }: {
           </div>
         ))}
       </div>
+      <p className="fine" style={{ marginTop: '0.9rem' }}>{source}</p>
     </ChartFrame>
   );
 }

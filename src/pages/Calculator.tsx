@@ -64,6 +64,14 @@ export function Calculator() {
   if (!data || !scenario) return <>{intro}<p className="sub">Loading the data…</p></>;
 
   const label = choice === 'custom' ? 'Your division' : CHOICES.find((c) => c.key === choice)!.title;
+  const wid = 'Source: World Inequality Database, income before taxes, adults 20 and over.';
+  const about: Record<Choice, string> = {
+    '1963': `${wid} Both years are measured the same way.`,
+    '1980': `${wid} Both years are measured the same way.`,
+    SE: `${wid} Sweden's figures (${data.comparisons.areas.SE!.ptinc!.year}) are built from surveys and tax records with somewhat different rules, so compare them loosely.`,
+    equal: `${wid} "Everyone equal" is worked out, not observed.`,
+    custom: `${wid} "Your division" is worked out from your sliders, not observed.`,
+  };
   const pick = (c: Choice) => {
     if (c === 'custom' && choice !== 'custom') {
       // Start from what's on screen, so it can be adjusted from there.
@@ -170,9 +178,9 @@ export function Calculator() {
               )}
             </section>
           )}
-          <FifthColumns today={fifthShares(data.today)} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} />
-          <TopZoom today={data.today} scenario={scenario} year={data.year} label={label} custom={choice === 'custom'} dollars={data.cpiRatio} />
-          {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} />}
+          <FifthColumns today={fifthShares(data.today)} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} />
+          <TopZoom today={data.today} scenario={scenario} year={data.year} label={label} custom={choice === 'custom'} dollars={data.cpiRatio} source={about[choice]} />
+          {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line is your own extra savings, not data on who owns what.`} />}
           <details className="card how">
             <summary>How this is worked out</summary>
             <ul className="sub">
