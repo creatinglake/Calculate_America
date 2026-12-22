@@ -3,15 +3,16 @@
  * the country's income; the result is what that would have meant for you.
  */
 import { useId, useMemo, useState } from 'react';
-import { SP500_REAL_RETURN, fifthShares, type FifthShares } from '../engine';
+import { SP500_REAL_RETURN, fifthShares, fromDataFile, type FifthShares } from '../engine';
 import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
-import { TopZoom } from '../charts/TopZoom';
+import { TopTable } from '../charts/TopTable';
 import { WorkingLife } from '../charts/WorkingLife';
 import { FifthSliders } from '../components/FifthSliders';
 import { parseAmount } from '../components/IncomeForm';
 import { distributionFor, prepare, simpleResult, type Choice } from '../model/simple';
+import { INCOME_STOPS, stopFor } from '../ui/incomeSlider';
 import { useTween } from '../ui/useTween';
 import { money, moneyDiff, percentAbove } from '../ui/format';
 
@@ -28,7 +29,7 @@ const DEFAULT_INVESTED = 0.5;
 
 export function Calculator() {
   const id = useId();
-  const ptinc = useFile('us-ptinc'), comparisons = useFile('comparisons'), macro = useFile('us-macro');
+  const ptinc = useFile('us-ptinc'), comparisons = useFile('comparisons'), macro = useFile('us-macro'), hweal = useFile('us-hweal');
   const [income, setIncome] = useState('50,000');
   const [edited, setEdited] = useState(false);
   const [couple, setCouple] = useState(false);
@@ -59,9 +60,10 @@ export function Calculator() {
       <p className="dek">Same country, same total income. Only the way it's shared changes.</p>
     </div>
   );
-  const error = ptinc.error ?? comparisons.error ?? macro.error;
+  const wealthNow = useMemo(() => (hweal.data && data ? fromDataFile(hweal.data, data.year) : null), [hweal.data, data]);
+  const error = ptinc.error ?? comparisons.error ?? macro.error ?? hweal.error;
   if (error) return <>{intro}<p role="alert" className="alert">Couldn't load the data: {error}</p></>;
-  if (!data || !scenario) return <>{intro}<p className="sub">Loading the data…</p></>;
+  if (!data || !scenario || !wealthNow) return <>{intro}<p className="sub">Loading the data…</p></>;
 
   const label = choice === 'custom' ? 'Your division' : CHOICES.find((c) => c.key === choice)!.title;
   const todayShares = fifthShares(data.today);
@@ -99,13 +101,18 @@ export function Calculator() {
                   onChange={(e) => { setIncome(e.target.value); setEdited(true); }} />
               </div>
               {!Number.isFinite(amount) ? <p className="hint">Enter a number, like 50,000.</p>
-                : !edited && <p className="hint">This is an example. Type your own.</p>}
+                : !edited && <p className="hint">This is an example. Slide it or type your own.</p>}
+              <input type="range" className="income-slide" min={0} max={INCOME_STOPS.length - 1} aria-label="Income slider"
+                value={valid ? stopFor(amount) : 0} aria-valuetext={money(INCOME_STOPS[valid ? stopFor(amount) : 0]!)}
+                onChange={(e) => { setIncome(INCOME_STOPS[Number(e.target.value)]!.toLocaleString('en-US')); setEdited(true); }} />
+              <p className="slide-ends" aria-hidden><span>$5,000</span><span>$1 million</span></p>
             </div>
             <label className="switch field">
               <input type="checkbox" checked={couple} onChange={(e) => setCouple(e.target.checked)} />
               <span className="track" aria-hidden />
               This is a couple's income
             </label>
+            <p className="hint couple-note">Counts as two people making half each. Each one starts lower in line, and the result adds up both.</p>
             <div className="field">
               <div className="slider-row">
                 <label htmlFor={`${id}-yrs`}>Years worked</label>
@@ -173,7 +180,7 @@ export function Calculator() {
             </section>
           )}
           <FifthColumns today={todayShares} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} />
-          <TopZoom today={data.today} scenario={scenario} year={data.year} label={label} custom={choice === 'custom'} dollars={data.cpiRatio} source={about[choice]} />
+          <TopTable income={data.today} scenario={scenario} wealth={wealthNow} adults={ptinc.data!.adults![String(data.year)]!} year={data.year} label={label} custom={choice === 'custom'} source={about[choice]} />
           {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line assumes a steady 7% a year, not actual S&P 500 history.`} />}
           <details className="card how">
             <summary>How this is worked out</summary>

@@ -27,16 +27,22 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await page.goto('/');
   await page.getByLabel('Income per year, before taxes').fill('40,000');
   await expect(page.getByText(/instead of \$40,000/)).toBeVisible();
+  await page.getByLabel('Income slider').fill('0');
+  await expect(page.getByLabel('Income per year, before taxes')).toHaveValue('5,000');
+  await page.getByLabel('Income per year, before taxes').fill('40,000');
+  await expect(page.getByLabel('Income slider')).toHaveValue('35');
   await page.getByLabel('Years worked').fill('30');
   await expect(page.getByRole('heading', { name: 'Change in income over 30 years (before taxes)' })).toBeVisible();
   await expect(page.getByRole('heading', { name: "Change in wealth today if you'd invested 50% of it in the S&P 500" })).toBeVisible();
   await page.getByRole('radio', { name: 'America in 1963', exact: true }).click();
-  await expect(page.getByText(/^Out of every \$100 the top 0\.1% makes, the top 0\.01% would get/)).toBeVisible();
+  const inside = page.getByRole('region', { name: 'Inside the top 1%' });
+  await inside.getByRole('radio', { name: 'Wealth today' }).click();
+  await expect(inside.getByRole('row', { name: /Billionaires.*735 people.*trillion/ })).toBeVisible();
   await page.getByRole('radio', { name: /Make your own/ }).check();
   const top = page.getByLabel('Top 1%', { exact: true });
   await page.getByLabel('Bottom 20%', { exact: true }).fill('200');
   await expect(top).toHaveValue('10');
-  await expect(page.getByText(/^Out of every \$100 made in America, the top 1% would get \$1\./)).toBeVisible();
+  await expect(inside.getByRole('row', { name: /Top 1%.*1\.0% of it all.*same as typical/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your result: Your division' })).toBeVisible();
 });
 

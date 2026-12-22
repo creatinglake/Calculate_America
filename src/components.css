@@ -282,3 +282,23 @@ input[type='range'] { touch-action: pan-y; }
 .share-even { position: absolute; top: 0.4rem; height: 1.2rem; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--panel-text); left: calc(var(--thumb) / 2 + var(--even) * (100% - var(--thumb))); pointer-events: none; opacity: 0.75; }
 .own .share-inside { margin-top: 0.2rem; }
 @media (pointer: coarse) { .share input[type='range'] { height: 2.5rem; } .share-even { top: 0.65rem; } }
+
+/* income slider and couple note */
+.income-slide { margin-top: 0.6rem; }
+.slide-ends { display: flex; justify-content: space-between; margin: 0; font-size: 0.75rem; color: var(--panel-muted); }
+.couple-note { margin: 0.35rem 0 1rem; }
+
+/* inside the top 1% */
+.top-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.top-table th, .top-table td { padding: 0.75rem 0.4rem; text-align: left; vertical-align: top; }
+.top-table th:first-child { width: 31%; padding-left: 0.6rem; }
+.top-table thead th { padding-block: 0.4rem; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
+.top-table tbody tr { border-top: 1px solid var(--border); }
+.top-table tbody th { font-size: 0.95rem; font-weight: 700; box-shadow: inset 4px 0 0 var(--c, transparent); }
+.top-table td strong { font-size: 1.02rem; letter-spacing: -0.01em; }
+.top-table small { display: block; margin-top: 0.1rem; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+.top-table .typical { background: var(--accent-soft); }
+.top-blank { font-size: 0.86rem; color: var(--text-muted); }
+.top-bar { display: block; height: 6px; margin-top: 0.4rem; border-radius: 3px; background: var(--border); overflow: hidden; }
+.top-bar span { display: block; height: 100%; background: var(--c); }
+@media (max-width: 24rem) { .top-table tbody th { font-size: 0.82rem; } .top-table td strong { font-size: 0.9rem; } .top-table small { font-size: 0.72rem; } }

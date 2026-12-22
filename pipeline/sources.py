@@ -124,6 +124,16 @@ SOURCES = [
         "citation": "World Bank, World Development Indicators, NY.GDP.PCAP.KD and NY.GDP.PCAP.PP.KD.",
     },
     {
+        "id": "forbes",
+        "title": "Forbes, The World's Billionaires (2023 and 2026 lists)",
+        "url": "https://www.forbes.com/billionaires/",
+        "files": [],
+        "used_for": "Number and total wealth of US billionaires on the calculator page (735 people, "
+                    "$4.5 trillion in 2023; 989 people, $8.4 trillion in 2026).",
+        "license": "Published totals only, as reported in the press.",
+        "citation": "Forbes, The World's Billionaires, 2023 and 2026. Totals as reported by news coverage.",
+    },
+    {
         "id": "tpc",
         "title": "Tax Policy Center, Historical Highest Marginal Income Tax Rates, 1913-2026",
         "url": "https://taxpolicycenter.org/statistics/historical-highest-marginal-income-tax-rates",
