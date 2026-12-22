@@ -2,13 +2,16 @@
 import { scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
 import { useState, type PointerEvent } from 'react';
+import { useTween } from '../ui/useTween';
 import { moneyDiff, moneyShort } from '../ui/format';
 import { ChartFrame } from './ChartFrame';
 
 type Row = { year: number; total: number; wealth: number };
 const H = 240, M = { top: 12, right: 14, bottom: 26, left: 56 };
 
-export function WorkingLife({ rows }: { rows: Row[] }) {
+export function WorkingLife({ rows: target }: { rows: Row[] }) {
+  const shown = useTween(target.flatMap((r) => [r.total, r.wealth]));
+  const rows = target.map((r, i) => ({ year: r.year, total: shown[2 * i]!, wealth: shown[2 * i + 1]! }));
   // Narrower drawing on phones, so the axis text stays readable.
   const W = window.matchMedia('(max-width: 40rem)').matches ? 360 : 640;
   const [hover, setHover] = useState<number | null>(null);
