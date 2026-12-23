@@ -16,10 +16,10 @@ import { Tradeoffs } from './pages/Tradeoffs';
 import { Methods } from './pages/Methods';
 
 // The more detailed pages stay reachable from the footer.
-const NAV = ['/your-share/', '/methods/', '/about/'] as const;
+const NAV = ['/your-share/', '/your-health-bill/', '/methods/', '/about/'] as const;
 
 const PAGES: Record<RoutePath, () => JSX.Element> = {
-  '/': Home, '/your-share/': Calculator, '/health-bill/': HealthBill, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
+  '/': Home, '/your-share/': Calculator, '/your-health-bill/': HealthBill, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
   '/tradeoffs/': Tradeoffs, '/methods/': Methods, '/sources/': Sources, '/about/': About,
 };
 
@@ -30,7 +30,7 @@ export function App() {
   const route = ROUTES.find((r) => r.path === matchRoute(path));
   const Page = route ? PAGES[route.path] : null;
   const home = route?.path === '/';
-  const health = route?.path === '/health-bill/';
+  const health = route?.path === '/your-health-bill/';
 
   // Each page's file already says this; it changes here when moving between them.
   useEffect(() => {
@@ -83,7 +83,7 @@ export function App() {
       </main>
       <footer className="site-foot">
         <p>
-          Your Share is a <Link href="/">Calculate America</Link> tool. Data: World Inequality Database (Piketty, Saez and Zucman); Auten and
+          Your Share is a <Link href="/">Calculate America</Link> tool, like <Link href="/your-health-bill/">Your Health Bill</Link>. Data: World Inequality Database (Piketty, Saez and Zucman); Auten and
           Splinter; Federal Reserve; BEA; BLS; IRS. See <Link href="/sources/">Sources</Link> and{' '}
           <Link href="/methods/">Methods</Link>.
         </p>

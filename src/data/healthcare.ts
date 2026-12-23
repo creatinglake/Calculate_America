@@ -86,11 +86,11 @@ export const US: Country = {
   limit: 'Up to $10,600 a person, or $21,200 a family, on top of premiums',
 };
 export const COUNTRIES: readonly Country[] = [
-  { name: 'Netherlands', spend: 8436, life: 81.9, skipped: 11, surgery: 58, how: 'Everyone must have private insurance. Insurers have to accept everyone, and the government sets the rules and helps people pay.', limit: '€385 a year for most care. Seeing your family doctor is free.' },
+  { name: 'Netherlands', spend: 8436, life: 81.9, skipped: 11, surgery: 58, how: 'Everyone must have private insurance. Insurers have to accept everyone, and the government sets the rules and helps people pay.', limit: '€385 in 2026 for most care. Seeing your family doctor is free.' },
   { name: 'Germany', spend: 9365, life: 81.2, skipped: 15, surgery: 50, how: 'Most people belong to one of many nonprofit insurance funds. Workers and employers each pay a share of wages.', limit: '2% of household income, or 1% for people with a long-term illness' },
   { name: 'Canada', spend: 7301, life: 82.2, skipped: 22, surgery: null, how: 'Each province runs one public plan, paid for with taxes. Doctors are mostly in private practice.', limit: 'Nothing for doctors and hospitals. Medicine and dental care are often separate.' },
   { name: 'United Kingdom', spend: 6747, life: 81.3, skipped: 13, surgery: 31, how: 'The government pays for care with taxes, and it runs most hospitals itself.', limit: 'Nothing for doctors and hospitals. There are some charges for medicine and dental care.' },
-  { name: 'Switzerland', spend: 9963, life: 84.2, skipped: 24, surgery: 44, how: 'Everyone must buy private insurance. The basic plan is nonprofit, and people with lower incomes get help paying.', limit: 'CHF 1,000 a year on the standard plan (2020 rules)' },
+  { name: 'Switzerland', spend: 9963, life: 84.2, skipped: 24, surgery: 44, how: 'Everyone must buy private insurance. The basic plan is nonprofit, and people with lower incomes get help paying.', limit: 'CHF 1,000 in 2026 on the standard plan' },
   { name: 'Japan', spend: 5790, life: 84.1, skipped: 10, surgery: null, how: 'Everyone has public insurance through work or where they live. The government sets one price list for the whole country.', limit: '10% to 30% of each bill, up to a monthly limit based on income' },
 ];
 
@@ -115,5 +115,7 @@ export const HEALTH_SOURCES = [
   ['Length of life by country, 2024', 'Peterson-KFF Health System Tracker', 'https://www.healthsystemtracker.org/health-well-being/u-s-life-expectancy-compare-countries/'],
   ['Skipping care because of cost, 2026', 'Commonwealth Fund', 'https://www.commonwealthfund.org/publications/surveys/2026/dec/how-other-countries-protect-people-from-high-costs-2026-intl-survey'],
   ['Waiting for surgery, 2023', 'The Health Foundation, from the Commonwealth Fund survey', 'https://www.health.org.uk/reports-and-analysis/briefings/feeling-the-pressure-what-the-2023-commonwealth-fund-survey-reveals'],
+  ['What patients pay in the Netherlands, 2026', 'Government of the Netherlands', 'https://www.rijksoverheid.nl/themas/familie-zorg-en-gezondheid/zorgverzekering/vraag-en-antwoord/zorgverzekering/eigen-risico-zorgverzekering'],
+  ['What patients pay in Switzerland', 'Swiss Federal Office of Public Health', 'https://www.bag.admin.ch/en/health-insurance-co-payment-for-persons-resident-in-switzerland'],
   ['How each country works, 2020', 'Commonwealth Fund country profiles', 'https://www.commonwealthfund.org/sites/default/files/2020-12/International_Profiles_of_Health_Care_Systems_Dec2020.pdf'],
 ] as const;

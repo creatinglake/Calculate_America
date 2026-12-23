@@ -4,7 +4,7 @@ import { ROUTES } from '../src/routes.ts';
 const HEADINGS: Record<string, string> = {
   '/': 'See for yourself how America adds up',
   '/your-share/': 'What would you make if America divided its income differently?',
-  '/health-bill/': 'What does healthcare really cost?',
+  '/your-health-bill/': 'What does healthcare really cost?',
   '/story/': 'How America divides its income, and what your share would be if it were divided differently',
   '/explore/': 'Same size economy, divided another way',
   '/top/': 'Ten times smaller, again and again',
@@ -75,6 +75,28 @@ test('the home page leads to Your Share and back', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('See for yourself how America adds up');
 });
 
+test('the home page leads to Your Health Bill, and the two tools link to each other', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main')).not.toContainText(/coming next/i);
+  await page.getByRole('link', { name: 'Try Your Health Bill' }).first().click();
+  await expect(page).toHaveURL(/\/your-health-bill\/$/);
+  await expect(page).toHaveTitle('Your Health Bill · Calculate America');
+  await page.getByRole('navigation').getByRole('link', { name: 'Your Share' }).click();
+  await expect(page).toHaveURL(/\/your-share\/$/);
+  await page.getByRole('navigation').getByRole('link', { name: 'Your Health Bill' }).click();
+  await expect(page).toHaveURL(/\/your-health-bill\/$/);
+});
+
+test('each tool has its own link preview', async ({ request }) => {
+  for (const [path, title, image] of [['/', 'See for yourself how America adds up', 'share-home'], ['/your-share/', 'Your Share: what would you make?', 'share-your-share'], ['/your-health-bill/', 'Your Health Bill: what would you pay?', 'share-health']] as const) {
+    const html = await (await request.get(path)).text();
+    expect(html).toContain(`property="og:title" content="${title}"`);
+    expect(html).toContain(`property="og:url" content="https://calculateamerica.com${path}"`);
+    expect(html).toContain(`property="og:image" content="https://calculateamerica.com/${image}.png"`);
+    expect((await request.get(`/${image}.png`)).status()).toBe(200);
+  }
+});
+
 test('an old shared link still opens on its division', async ({ page }) => {
   await page.goto('/?split=SE');
   await expect(page).toHaveURL(/\/your-share\/\?split=SE$/);
@@ -125,7 +147,7 @@ test('unknown paths show a not-found page', async ({ page }) => {
 });
 
 test('health bill shows the full cost, one savings goal, and the tax next to what people pay now', async ({ page }) => {
-  await page.goto('/health-bill/');
+  await page.goto('/your-health-bill/');
   await expect(page).toHaveTitle(/Your Health Bill/);
   const bill = page.getByTestId('bill'), goal = page.getByTestId('goal'), example = page.getByTestId('example'), wealthy = page.getByTestId('wealthy');
   await expect(bill).toHaveText('$16,667 a year');

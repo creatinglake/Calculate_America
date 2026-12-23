@@ -1,8 +1,8 @@
-# Calculate America: Your Share
+# Calculate America
 
 Calculate America is a platform of interactive tools that help people explore economic ideas, test policy scenarios, and imagine what a stronger, more functional system could look like.
 
-**Your Share** (called Fair Share until December 2026) shows how the US economy divides its income and wealth, and what a person's income would be if the same total were divided differently. It is live at https://calculateamerica.com/your-share/, with the Calculate America home page at https://calculateamerica.com. The build spec is [FAIRSHARE_PLAN.md](FAIRSHARE_PLAN.md).
+**Your Share** (called Fair Share until December 2026) shows how the US economy divides its income and wealth, and what a person's income would be if the same total were divided differently. It is live at https://calculateamerica.com/your-share/, with the Calculate America home page at https://calculateamerica.com. **Your Health Bill** shows what healthcare costs in the US, who pays for it, how other countries do it, and what a different system could save. It is live at https://calculateamerica.com/your-health-bill/. The build spec for Your Share is [FAIRSHARE_PLAN.md](FAIRSHARE_PLAN.md).
 
 ## The site
 
@@ -10,6 +10,7 @@ Calculate America is a platform of interactive tools that help people explore ec
 |---|---|
 | `/` | Calculate America home page (always light, styles in `src/home.css`) |
 | `/your-share/` | Calculator: income, years worked, a division of income, your result |
+| `/your-health-bill/` | Your Health Bill (always light, styles in `src/health-bill.css`, model in `src/model/healthBill.ts`, figures in `src/data/healthcare.ts`) |
 | `/story/` | Story: a short explainer |
 | `/explore/` | Detailed calculator: your income under another year, country, custom split |
 | `/top/` | The top, up close: zoom grid, parade |

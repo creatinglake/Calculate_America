@@ -43,17 +43,13 @@ body:has(.home) { background: #fffdf8; }
   .hm-tool .hm-in{display:grid;gap:36px;align-items:center}
   .hm-tool .hm-say{display:grid;gap:20px;justify-items:start}.hm-tool .hm-lead{color:#dbe6f0}
   .hm-tool .hm-btn{background:var(--gold);color:#2b2007}.hm-tool .hm-btn:hover{background:#ffd27a}
+  .hm-health{background:#00574b}.hm-health .hm-lead{color:#d3e6e0}.hm-btn.hm-two{background:#00695a}.hm-btn.hm-two:hover{background:#00574b}
   .hm-card{background:#fff;color:var(--ink);border-radius:20px;padding:clamp(22px,3vw,34px);display:grid;gap:18px}
   .hm-card dl{margin:0;display:grid;gap:14px}.hm-card dl div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
   dt{color:var(--soft)}dd{margin:0;font-weight:700;text-align:right}
   .hm-big{font-size:clamp(44px,6vw,64px);line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--green)}
   small{font-size:14px;color:var(--soft)}
 
-  .hm-next .hm-in{display:grid;gap:36px}
-  .hm-next .hm-say{display:grid;gap:18px;align-content:start;justify-items:start}
-  .hm-tag{background:var(--gold);color:#2b2007;font-weight:700;font-size:15px;border-radius:999px;padding:5px 14px}
-  .hm-next li{font-size:clamp(20px,2.2vw,26px);line-height:1.35;font-weight:600;letter-spacing:-.015em;padding:20px 0;border-top:2px solid var(--line)}
-  .hm-next li:last-child{border-bottom:2px solid var(--line)}
 
   .hm-how{background:var(--pale)}.hm-how .hm-in{display:grid;gap:36px}
   .hm-how ul{display:grid;gap:30px 44px}.hm-how li p{color:var(--soft);margin-top:6px}
@@ -61,5 +57,5 @@ body:has(.home) { background: #fffdf8; }
   footer{background:#1b3653;color:#dbe6f0;padding:36px max(5vw,20px);font-size:15px}
   footer .hm-in{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}
   footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:22px}
-  @media(min-width:840px){.hm-hero .hm-in{grid-template-columns:1.05fr 1fr;gap:56px}.hm-tool .hm-in,.hm-next .hm-in,.hm-pie .hm-in{grid-template-columns:1fr 1fr;gap:72px}.hm-how ul{grid-template-columns:1fr 1fr}}
+  @media(min-width:840px){.hm-hero .hm-in{grid-template-columns:1.05fr 1fr;gap:56px}.hm-tool .hm-in,.hm-pie .hm-in{grid-template-columns:1fr 1fr;gap:72px}.hm-how ul{grid-template-columns:1fr 1fr}}
 }

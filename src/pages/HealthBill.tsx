@@ -1,4 +1,4 @@
-/** /health-bill/ : the healthcare tool. A draft, not linked from the rest of the site yet. */
+/** /your-health-bill/ : the healthcare tool. It has its own look (health-bill.css), header and footer. */
 import { useState } from 'react';
 import { Link } from '../app/router';
 import { HEALTH_SOURCES } from '../data/healthcare';
@@ -8,6 +8,7 @@ import { History } from '../healthbill/History';
 import { Band } from '../healthbill/parts';
 import { Rebuild } from '../healthbill/Rebuild';
 import { YourBill } from '../healthbill/YourBill';
+import { HEALTH_PATH, TOOL_PATH } from '../site';
 import type { Size } from '../model/healthBill';
 import '../health-bill.css';
 
@@ -16,8 +17,8 @@ export function HealthBill() {
   return (
     <div className="hb">
       <header><div className="hb-in">
-        <Link className="hb-logo" href="/health-bill/"><img src="/health-bill.svg" alt="" width="36" height="36" />Your Health Bill</Link>
-        <Link href="/">Calculate America</Link>
+        <Link className="hb-logo" href={HEALTH_PATH}><img src="/health-bill.svg" alt="" width="36" height="36" />Your Health Bill</Link>
+        <nav aria-label="Main"><Link href={TOOL_PATH}>Your Share</Link><Link href="/">Calculate America</Link></nav>
       </div></header>
       <main>
         <YourBill size={size} setSize={setSize} />
@@ -30,7 +31,7 @@ export function HealthBill() {
           <ul className="hb-sources">{HEALTH_SOURCES.map(([what, who, url]) => <li key={what}><a href={url}>{what}</a><span>{who}</span></li>)}</ul>
         </Band>
       </main>
-      <footer><div className="hb-in"><span>Your Health Bill is a <Link href="/">Calculate America</Link> tool.</span></div></footer>
+      <footer><div className="hb-in"><span>Your Health Bill is a <Link href="/">Calculate America</Link> tool.</span><span><Link href={TOOL_PATH}>Your Share</Link><a href="https://github.com/creatinglake/Calculate_America">Code</a></span></div></footer>
     </div>
   );
 }

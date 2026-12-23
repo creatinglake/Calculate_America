@@ -5,6 +5,8 @@ import type { Size } from '../model/healthBill';
 export const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 /** For figures the model works out, which are only good to about a hundred dollars. */
 export const about = (n: number) => usd(Math.round(n / 100) * 100);
+/** What's left after saving, worked out from the rounded figures shown beside it, so the three always add up. */
+export const leftOver = (now: number, saved: number) => usd((Math.round(now / 100) - Math.round(saved / 100)) * 100);
 /** National totals, given in billions: "$5.7 trillion", "$220 billion". */
 export const big = (bn: number) => (Math.round(bn / 10) >= 100 ? `$${(bn / 1000).toFixed(1)} trillion` : `$${Math.round(bn / 10) * 10} billion`);
 

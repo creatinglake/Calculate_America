@@ -2,7 +2,7 @@
 import { NATION } from '../data/healthcare';
 import { halfway, SAVED, type Size } from '../model/healthBill';
 import { PayFor } from './PayFor';
-import { about, Band, big, Choice, SIZES } from './parts';
+import { about, Band, big, Choice, leftOver, SIZES } from './parts';
 
 /** `from` names the countries the savings are measured against. Leave it out for all six. `saves: false` is for changes too small to save. */
 interface Option { name: string; like: string; what: string; good: string; hard: string; basis: string; from?: readonly string[]; saves?: false }
@@ -22,7 +22,7 @@ function Card({ option: o, size }: { option: Option; size: Size }) {
       <div className="hb-saves">
         {o.saves === false ? <p><b>About $0 saved</b>Costs stay close to today's {about(h.now)} {who}.</p>
           : <p><b>Save {about(h.saved)} a year</b>{who}, and {big(h.nation)} for the whole country</p>}
-        <div className="hb-split" aria-hidden><i style={{ width: `${left * 100}%` }}>{about(h.now * left)}</i>{left < 1 && <i style={{ width: `${(1 - left) * 100}%` }}>Saved</i>}</div>
+        <div className="hb-split" aria-hidden><i style={{ width: `${left * 100}%` }}>{o.saves === false ? about(h.now) : leftOver(h.now, h.saved)}</i>{left < 1 && <i style={{ width: `${(1 - left) * 100}%` }}>Saved</i>}</div>
         <p className="hb-fine">{o.basis}</p>
       </div>
       <p>{o.what}</p>
@@ -44,7 +44,7 @@ export function Rebuild({ size, setSize }: { size: Size; setSize: (s: Size) => v
           <li><b>{big(h.nation)}</b> as a country, every year</li>
         </ul>
         <div className="hb-pair"><span>Today</span><div><i className="hb-us" style={{ width: '100%' }} /></div><b>{about(h.now)}</b></div>
-        <div className="hb-pair"><span>Halfway there</span><div><i className="hb-them" style={{ width: `${(h.after / h.now) * 100}%` }} /></div><b>{about(h.after)}</b></div>
+        <div className="hb-pair"><span>Halfway there</span><div><i className="hb-them" style={{ width: `${(h.after / h.now) * 100}%` }} /></div><b>{leftOver(h.now, h.saved)}</b></div>
         <p><b>And everyone would be covered.</b> In 2025, about 27 million Americans had no insurance all year.</p>
         <p className="hb-fine">Halfway is a goal, not a prediction. It's about {Math.round(SAVED * 100)}% less than we spend now. A <a href="https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/">2026 Yale study</a> found that Medicare for All could cover everyone and cost nearly 20% less. Other experts haven't reviewed that study yet. Getting there would mean paying hospitals and drug companies less, and it would likely take years.</p>
       </div>

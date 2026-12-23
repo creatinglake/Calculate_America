@@ -24,7 +24,8 @@
   header{border-bottom:1px solid var(--line);padding:10px max(5vw,20px)}
   header .hb-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px}
   header a{display:inline-flex;align-items:center;min-height:44px;font-size:16px}.hb-logo{gap:10px;font:400 21px "Young Serif",Georgia,serif;text-decoration:none}
-  footer{background:#092c2a;color:#d3e6e0;padding:32px max(5vw,20px);font-size:15px}
+  header nav{display:flex;gap:0 22px}
+  footer{background:#092c2a;color:#d3e6e0;padding:32px max(5vw,20px);font-size:15px}footer .hb-in{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;align-items:center}footer span+span a{display:inline-flex;align-items:center;min-height:44px;margin-right:22px}
 
   .hb-choice{display:grid;gap:8px}.hb-choice>div{display:flex;flex-wrap:wrap;gap:8px}
   .hb-choice button{min-height:46px;padding:0 18px;border:1.5px solid #9fbdb4;border-radius:999px;background:#fff}

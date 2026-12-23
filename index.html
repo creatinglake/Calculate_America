@@ -14,8 +14,8 @@
         if (t !== 'light' && t !== 'dark') {
           t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
-        // The home page is always light.
-        if (location.pathname === '/' && !/[?&]split=/.test(location.search)) t = 'light';
+        // The home page and Your Health Bill are always light.
+        if ((location.pathname === '/' && !/[?&]split=/.test(location.search)) || /^\/your-health-bill/.test(location.pathname)) t = 'light';
         document.documentElement.dataset.theme = t;
       })();
     </script>
@@ -25,13 +25,13 @@
     <meta name="description" content="See how the US economy divides its income and wealth, and what your income would be if it were divided differently." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Calculate America" />
-    <meta property="og:title" content="What would you make if America divided its income differently?" />
-    <meta property="og:description" content="Type in your income and see. Same country, same total income. Only the way it's shared changes." />
+    <meta property="og:title" content="Your Share: what would you make?" />
+    <meta property="og:description" content="America used to split its income more evenly. Type in yours to see how much you'd make if it still did." />
     <meta property="og:url" content="__ORIGIN__/your-share/" />
-    <meta property="og:image" content="__ORIGIN__/share.png" />
+    <meta property="og:image" content="__ORIGIN__/share-your-share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Your Share, a calculator from Calculate America" />
+    <meta property="og:image:alt" content="Your Share: America used to split its income more evenly. What would you make if it still did?" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

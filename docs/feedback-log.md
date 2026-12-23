@@ -3,6 +3,12 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 
+## 2026-12-23: Your Health Bill goes live
+
+- Adam asked to put it on the site at /your-health-bill/, add it to the navigation, and show it as available on the home page.
+- Each tool has its own link preview: title, short text and picture (`scripts/route-pages.ts`).
+- The home page credits James as methods advisor for Your Share, since the credit was about that tool.
+
 ## 2026-12-23: healthcare draft 3, much simpler
 
 - Each of the four ways shows its savings a person or family and for the country, on the same bar scale, halfway to the countries it's modeled on. A gold label says it covers everyone, with or without a job.

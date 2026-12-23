@@ -1,4 +1,6 @@
 /** /about */
+import { Link } from '../app/router';
+
 export function About() {
   return (
     <>
@@ -7,7 +9,9 @@ export function About() {
         <h1>About Your Share</h1>
         <p className="dek">
           Your Share is a Calculate America tool. Calculate America builds interactive tools that help people explore
-          economic ideas and test policy scenarios with real data.
+          economic ideas and test policy scenarios with real data. Another one,{' '}
+          <Link href="/your-health-bill/">Your Health Bill</Link>, shows what healthcare costs and what a different system
+          could save.
         </p>
       </div>
       <div className="stack">
