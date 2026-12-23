@@ -20,7 +20,7 @@ export function Sources() {
             <h2 id={`src-${s.id}`} className="card-title"><a href={s.url}>{s.title}</a></h2>
             <p className="sub"><strong>Used for:</strong> {s.used_for}</p>
             <p className="sub"><strong>Cite as:</strong> {s.citation}</p>
-            <p className="sub"><strong>License:</strong> {s.license}</p>
+            <p className="sub"><strong>License:</strong> {s.license.startsWith('Not yet verified') ? "See the source's own terms." : s.license}</p>
             {s.files.length > 0 && (
               <details style={{ marginTop: '0.75rem' }}>
                 <summary className="table-toggle" style={{ display: 'inline' }}>Files used ({s.files.length})</summary>

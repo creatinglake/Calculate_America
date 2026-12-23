@@ -12,7 +12,6 @@ const HEADINGS: Record<string, string> = {
   '/sources/': 'Where every number comes from',
   '/methods/': 'How Your Share calculates',
   '/about/': 'About Your Share',
-  '/ethics/': 'Why distribution matters',
 };
 
 for (const { path, title } of ROUTES) {

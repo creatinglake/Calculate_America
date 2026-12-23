@@ -4,6 +4,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-22
 - Wants a Calculate America home page in light mode: purpose, a big "Try Your Share" button, Your Share in the navigation, and a note that healthcare economics is next. First proposal: `docs/mockups/home.html`.
+- Trade-offs page goes on the site. No notes on any page about James or Adam reviewing things, and don't mention James on the site. The empty "The case" page is gone too.
 - Remove the "income and wealth over time" chart; the summary ends the page.
 - Name decided: Your Share. Asked to put the simple version live. The trade-offs draft stays unlinked until James checks its sources.
 - "Amount saved" makes no sense for a loss. For a loss there's no slider: it shows the whole loss, as if all of it had been invested.
