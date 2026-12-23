@@ -13,7 +13,7 @@ import { typical } from '../model/healthBill';
 import '../health-bill.css';
 
 export function HealthBill() {
-  const [home, setHome] = useState(() => typical('job', 'family'));
+  const [home, setHome] = useState(() => typical('average', 'one'));
   return (
     <div className="hb">
       <header><div className="hb-in">
@@ -24,7 +24,7 @@ export function HealthBill() {
         <YourBill home={home} set={setHome} />
         <Compare />
         <History />
-        <Rebuild home={home} />
+        <Rebuild home={home} set={setHome} />
         <GettingSick />
         <Studies />
         <Band title="Where the numbers come from">

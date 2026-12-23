@@ -1,56 +1,54 @@
-/** The first screen: what one household's healthcare costs today, and who pays it. */
-import { COVERAGE, today, typical, type Coverage, type Household, type Size } from '../model/healthBill';
-import { Choice, usd } from './parts';
+/** The first screen: the full cost of healthcare for a person or a family of 4, and who pays it. */
+import type { ReactNode } from 'react';
+import { AVERAGE } from '../data/healthcare';
+import { direct, today, withPay, type Coverage, type Household } from '../model/healthBill';
+import { Money, Who, usd } from './parts';
 
-const COVER: Record<Coverage, string> = { job: 'Through a job', own: 'I buy my own', medicare: 'Medicare', medicaid: 'Medicaid', none: 'None' };
-const NOTE: Record<Coverage, string> = {
-  job: 'Your employer\'s part is money they spend to employ you. Most economists see it as part of your pay.',
-  own: 'This is the average after tax credits. If you don\'t get a credit, you likely pay much more, so put in your own number.',
-  medicare: 'Your taxes helped pay for Medicare while you worked. This is what people on Medicare still pay themselves.',
-  medicaid: 'Most people on Medicaid pay little or nothing. Taxes cover the cost. If you do pay something, put it in below.',
-  none: 'This is the national average for care. Without insurance, one hospital stay could cost far more.',
+const NOTE: Record<Coverage, ReactNode> = {
+  average: 'This is all US health spending in 2025 divided by the number of people. It includes older and very sick people, who cost far more than most. A family of 4 here means four average people.',
+  job: <>The employer's part is money they spend to employ you, so most economists see it as part of your pay. Taxpayers help here too. Job insurance isn't taxed, which will cost the federal government about $3,900 a year for each person covered, on average, <a href="https://www.benefitspro.com/2026/05/12/federal-government-might-face-a-72t-bill-for-employer-health-subsidies/">through 2036</a>.</>,
+  own: 'This is the full price of a standard marketplace plan for 40-year-old adults. A tax credit pays part of it for people with low and middle incomes. The more you earn, the less taxpayers cover, and above about $63,000 for one person or $129,000 for a family of 4, you pay it all.',
+  medicare: 'Workers and other taxpayers cover most of the cost. People on Medicare paid into it while they worked.',
+  medicaid: 'Federal and state taxes pay almost all of the cost. Most people on Medicaid pay little or nothing.',
+  none: 'People without insurance get about half as much care as people with it. Hospitals, charities and taxpayers cover most of what they do get. These are 2013 figures, raised to match the growth in health spending since then.',
 };
 
 export function YourBill({ home, set }: { home: Household; set: (h: Household) => void }) {
-  const bill = today(home);
-  const parts = [
-    ['you', home.coverage === 'job' ? 'Taken from your paycheck' : 'Your premiums', home.you],
-    ['employer', 'Paid by your employer', home.employer],
-    ['atCare', 'At the doctor, hospital and pharmacy', home.atCare],
-  ] as const;
-  const shown = parts.filter(([, , n]) => n > 0);
-  const field = (key: 'you' | 'employer' | 'atCare' | 'pay', label: string) => (
-    <label key={key}>{label}
-      <span><b aria-hidden>$</b><input inputMode="numeric" value={home[key].toLocaleString('en-US')} onChange={(e) => set({ ...home, [key]: Math.min(9_999_999, Number(e.target.value.replace(/\D/g, ''))) })} /></span>
-    </label>
-  );
+  const bill = today(home), c = home.coverage;
+  const others = c === 'none' ? 'Hospitals, charities and taxpayers' : c === 'average' ? 'Taxpayers and other sources' : 'Taxpayers';
+  const shown = ([
+    ['you', c === 'job' ? 'Taken from your paycheck' : c === 'average' ? 'Premiums, from people and employers' : 'Premiums you pay', home.you],
+    ['employer', 'Your employer', home.employer],
+    ['atCare', c === 'average' ? 'What people pay for care' : 'What you pay for care', home.atCare],
+    ['others', others, home.others],
+  ] as const).filter(([, , n]) => n > 0);
+  const people = home.size === 'one' ? 'one person' : c === 'medicare' ? 'a couple' : 'a family of 4';
   return (
     <section className="hb-band hb-pale hb-first">
       <div className="hb-in">
         <div className="hb-ask">
-          <h1>What does your healthcare really cost?</h1>
-          <Choice label="How are you covered?" value={home.coverage} options={COVERAGE.map((c) => [c, COVER[c]] as const)} onPick={(c) => set(typical(c, home.size))} />
-          <Choice<Size> label="Who is it for?" value={home.size} options={[['one', 'Just me'], ['family', 'My family of four']]} onPick={(s) => set(typical(home.coverage, s))} />
+          <h1>What does healthcare really cost?</h1>
+          <p className="hb-lead">See the full cost, and who pays each part of it.</p>
+          <Who home={home} set={set} />
         </div>
         <div className="hb-card" aria-live="polite">
-          <p className="hb-label">Your health bill, on average</p>
+          <p className="hb-label">Full cost for {people}</p>
           <p className="hb-big" data-testid="bill">{usd(bill.total)}<small> a year</small></p>
-          {shown.length > 0 && (
-            <>
-              <div className="hb-bar hb-tall" aria-hidden>{shown.map(([k, , n]) => <i key={k} className={`hb-${k}`} style={{ width: `${(n / bill.total) * 100}%` }} />)}</div>
-              <ul className="hb-lines">{shown.map(([k, name, n]) => <li key={k}><i className={`hb-${k}`} />{name}<b>{usd(n)}</b></li>)}</ul>
-            </>
+          <div className="hb-bar hb-tall" aria-hidden>{shown.map(([k, , n]) => <i key={k} className={`hb-${k}`} style={{ width: `${(n / bill.total) * 100}%` }} />)}</div>
+          <ul className="hb-lines">{shown.map(([k, name, n]) => <li key={k}><i className={`hb-${k}`} />{name}<b>{usd(n)}</b></li>)}</ul>
+          {home.others > 0 && c !== 'average' && <p><b>{direct(bill) > 0 ? `You pay ${usd(direct(bill))} of it yourself.` : 'You pay nothing yourself.'}</b></p>}
+          <p className="hb-note">{NOTE[c]}</p>
+          {c !== 'average' && (
+            <details>
+              <summary>Use your own numbers</summary>
+              <div className="hb-fields">
+                <Money label="Household pay from work in a year" value={home.pay} onChange={(n) => set(withPay(home, n))} />
+                <Money label="Premiums you pay in a year" value={home.you} onChange={(n) => set({ ...home, you: n, others: c === 'own' ? Math.max(0, AVERAGE.benchmark[home.size] - n) : home.others })} />
+                {c === 'job' && <Money label="What your employer pays" value={home.employer} onChange={(n) => set({ ...home, employer: n })} />}
+                <Money label="What you pay for care in a year" value={home.atCare} onChange={(n) => set({ ...home, atCare: n })} />
+              </div>
+            </details>
           )}
-          <p className="hb-note">{NOTE[home.coverage]}</p>
-          <details>
-            <summary>Use your own numbers</summary>
-            <div className="hb-fields">
-              {field('you', 'Premiums you pay in a year')}
-              {home.coverage === 'job' && field('employer', 'What your employer pays')}
-              {field('atCare', 'What you pay for care in a year')}
-              {field('pay', 'Your household\'s yearly pay from work')}
-            </div>
-          </details>
         </div>
       </div>
     </section>

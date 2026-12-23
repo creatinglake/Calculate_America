@@ -1,6 +1,6 @@
 /** Small shared pieces of the healthcare tool. */
 import type { ReactNode } from 'react';
-import type { Bill } from '../model/healthBill';
+import { COVERAGE, typical, type Bill, type Coverage, type Household, type Size } from '../model/healthBill';
 
 export const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 /** For figures the model works out, which are only good to about a hundred dollars. */
@@ -25,14 +25,34 @@ export function Band({ id, tone, title, lead, children }: { id?: string; tone?: 
   );
 }
 
-const PARTS = [['premium', 'Premiums'], ['levy', 'New charge on pay'], ['atCare', 'At the doctor']] as const;
+const PARTS = [['premium', 'Premiums, from you and your employer'], ['levy', 'New charge on pay'], ['atCare', 'What you pay for care'], ['others', 'Taxpayers and others']] as const;
 
 export function BillBar({ bill, max }: { bill: Bill; max: number }) {
   const shown = PARTS.filter(([k]) => bill[k] > 0);
   return (
-    <div className="hb-bar" role="img" aria-label={shown.map(([k, name]) => `${name} ${about(bill[k])}`).join(', ') || 'Nothing to pay'}>
+    <div className="hb-bar" role="img" aria-label={shown.map(([k, name]) => `${name} ${about(bill[k])}`).join(', ')}>
       {shown.map(([k, name]) => <i key={k} className={`hb-${k}`} style={{ width: `${(bill[k] / max) * 100}%` }} title={`${name}: ${about(bill[k])}`} />)}
     </div>
   );
 }
 export const BillKey = () => <ul className="hb-key">{PARTS.map(([k, name]) => <li key={k}><i className={`hb-${k}`} />{name}</li>)}</ul>;
+
+const COVER: Record<Coverage, string> = { average: 'US average', job: 'Through a job', own: 'Buy their own', medicare: 'Medicare', medicaid: 'Medicaid', none: 'Uninsured' };
+
+/** Who we're looking at. It sits on the first screen and again above the four options. */
+export function Who({ home, set }: { home: Household; set: (h: Household) => void }) {
+  return (
+    <div className="hb-who">
+      <Choice label="Kind of coverage" value={home.coverage} options={COVERAGE.map((c) => [c, COVER[c]] as const)} onPick={(c) => set(typical(c, home.size))} />
+      <Choice<Size> label="How many people" value={home.size} options={[['one', '1 person'], ['family', home.coverage === 'medicare' ? 'A couple' : 'Family of 4']]} onPick={(s) => set(typical(home.coverage, s))} />
+    </div>
+  );
+}
+
+export function Money({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+  return (
+    <label className="hb-money">{label}
+      <span><b aria-hidden>$</b><input inputMode="numeric" value={value.toLocaleString('en-US')} onChange={(e) => onChange(Math.min(9_999_999, Number(e.target.value.replace(/\D/g, ''))))} /></span>
+    </label>
+  );
+}

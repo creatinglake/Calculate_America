@@ -4,7 +4,7 @@ import { ROUTES } from '../src/routes.ts';
 const HEADINGS: Record<string, string> = {
   '/': 'See for yourself how America adds up',
   '/your-share/': 'What would you make if America divided its income differently?',
-  '/health-bill/': 'What does your healthcare really cost?',
+  '/health-bill/': 'What does healthcare really cost?',
   '/story/': 'How America divides its income, and what your share would be if it were divided differently',
   '/explore/': 'Same size economy, divided another way',
   '/top/': 'Ten times smaller, again and again',
@@ -124,17 +124,25 @@ test('unknown paths show a not-found page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
 });
 
-test('health bill follows the household, and shows savings with a range', async ({ page }) => {
+test('health bill shows the full cost, who pays it, and savings with a range', async ({ page }) => {
   await page.goto('/health-bill/');
   await expect(page).toHaveTitle(/Your Health Bill/);
-  await expect(page.getByTestId('bill')).toHaveText('$31,737 a year');
-  await expect(page.getByTestId('free')).toContainText("You'd save $10,600 a year");
-  await expect(page.getByTestId('free')).toContainText('The range is from saving $18,000 to saving $3,300.');
-  await page.getByText('Use your own numbers').first().click();
-  await page.getByLabel("Your household's yearly pay from work").fill('250000');
-  await expect(page.getByTestId('free')).toContainText("You'd pay");
-  await page.getByRole('button', { name: 'Just me' }).click();
-  await expect(page.getByTestId('bill')).toHaveText('$11,521 a year');
+  const bill = page.getByTestId('bill'), free = page.getByTestId('free');
+  await expect(bill).toHaveText('$16,667 a year');
+  await page.getByRole('button', { name: 'Family of 4' }).first().click();
+  await expect(bill).toHaveText('$66,668 a year');
+  await page.getByRole('button', { name: 'Buy their own' }).first().click();
+  await expect(bill).toHaveText('$27,413 a year');
+  await page.getByRole('button', { name: 'Through a job' }).first().click();
+  await expect(bill).toHaveText('$31,737 a year');
+  await expect(free).toContainText('That saves $11,400 a year');
+  await expect(free).toContainText('The range is from saving $18,800 to saving $4,000.');
+  await expect(page.getByTestId('rate')).toContainText('20% of all pay');
+  await page.getByRole('button', { name: /Skip the first part/ }).click();
+  await expect(page.getByTestId('rate')).toContainText('32% of pay above $30,000');
+  await page.getByRole('slider').fill('100000');
+  await expect(page.getByTestId('rate')).toContainText('82% of pay above $100,000');
+  await expect(page.getByText("isn't realistic")).toBeVisible();
   await page.getByRole('button', { name: 'Japan' }).click();
   await expect(page.getByText('No data')).toBeVisible();
 });

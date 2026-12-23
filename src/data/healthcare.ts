@@ -3,24 +3,39 @@
 /** National totals for 2025, in billions of dollars (CMS, Medicare Trustees, BEA, Census). */
 export const NATION = {
   health: 5699, privateInsurance: 1766, outOfPocket: 588.4, medicarePremiums: 171.5, wages: 12999,
-  /** Adults who are on neither Medicare nor Medicaid, in billions of people: 269.8 million, less 69.3 and 39.3 million. */
-  otherAdults: 0.1612,
-  /** Share of all pay that falls in the first $30,000 each worker earns: $4,142 of $11,103 billion in 2023 (Social Security). */
-  firstShare: 0.373,
+  /** Tax credits already pay for this much private insurance a year (CBO, 2026, rounded). */
+  taxCredits: 100,
+  /** Billions of people: everyone, and adults on neither Medicare nor Medicaid (269.8 million, less 69.3 and 39.3). */
+  people: 0.3419, otherAdults: 0.1612,
 } as const;
+
+/** Share of all pay that falls in the first $0, $5,000, $10,000 ... $100,000 each worker earns (Social Security, 2023). */
+export const FIRST_PAY = [0, 0.0739, 0.142, 0.2056, 0.2652, 0.321, 0.373, 0.421, 0.4648, 0.5045, 0.5403, 0.5726, 0.6016, 0.6277, 0.6512, 0.6724, 0.6915, 0.7088, 0.7245, 0.7388, 0.7518] as const;
 
 /** Average costs for one person or household, a year. */
 export const AVERAGE = {
+  /** Everyone in the US, 2025 (CMS). */
+  person: 16667,
   /** Job insurance, 2026 (KFF). */
   job: { one: { you: 1672, all: 9804 }, family: { you: 7471, all: 28303 } },
-  /** Bought on the marketplace, 2026: $178 a month per person after tax credits (KFF). */
-  ownPremium: 178 * 12,
+  /** Marketplace benchmark plan, 2026: $625 a month at age 40 (KFF). A child costs 0.765 / 1.278 as much under the federal age scale. */
+  benchmark: { one: 625 * 12, family: Math.round(625 * 12 * (2 + (2 * 0.765) / 1.278)) },
   /** Spent at the doctor, hospital or pharmacy, per person, 2025 (CMS). */
   atCare: 1717,
-  /** Medicare, 2023: premiums and everything else a person pays (KFF). */
-  medicare: 6459,
+  /** Medicare: what the program spends on each person, 2025 (Trustees), and what each person pays, premiums included, 2023 (KFF). */
+  medicare: { program: 18650, person: 6459 },
   /** The basic Medicare Part B premium, 2026: $202.90 a month (Medicare Trustees). */
-  partB: 2434.8,
+  partB: 2435,
+  /** Medicaid spending per adult in the expansion group and per child, fiscal 2024 (MACPAC). */
+  medicaid: { adult: 8685, child: 4683 },
+  /** People uninsured all year, under 65: paid themselves, and paid by others. KFF's 2013 figures ($500 and $1,943), raised with US health spending per person since then. */
+  uninsured: { person: 923, others: 3588 },
+} as const;
+
+/** The 2026 marketplace tax credit: percent of income people pay for the benchmark plan, by income as a share of the poverty line (IRS). */
+export const CREDIT = {
+  poverty: { one: 15650, family: 32150 },
+  steps: [[0, 1.33, 2.1, 2.1], [1.33, 1.5, 3.14, 4.19], [1.5, 2, 4.19, 6.6], [2, 2.5, 6.6, 8.44], [2.5, 3, 8.44, 9.96], [3, 4.000001, 9.96, 9.96]],
 } as const;
 
 /** Health spending as a share of the economy, 1970 to 2024 (OECD, by way of the Peterson-KFF tracker). */
@@ -59,8 +74,14 @@ export const FIX_RANGE = [0, 0.011] as const;
 
 export const HEALTH_SOURCES = [
   ['Insurance through a job, 2026', 'KFF Employer Health Benefits Survey', 'https://www.kff.org/private-insurance/workers-now-pay-7471-on-average-annually-for-family-health-coverage-up-9-or-621-from-2025-benchmark-employer-health-benefits-survey-finds/'],
-  ['Marketplace premiums, 2026', 'KFF', 'https://www.kff.org/affordable-care-act/what-we-know-so-far-about-2026-aca-marketplace-enrollment-premiums-and-deductibles/'],
+  ['Marketplace premiums, 2026', 'KFF', 'https://www.healthsystemtracker.org/brief/higher-premium-payments-or-higher-deductibles-the-tradeoffs-aca-enrollees-face/'],
+  ['Who gets marketplace tax credits, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/files/document/health-insurance-exchanges-2026-open-enrollment-report.pdf'],
+  ['How the marketplace tax credit works, 2026', 'IRS, Rev. Proc. 2025-25', 'https://www.irs.gov/irb/2025-32_IRB'],
+  ['Federal help for health insurance, 2026 to 2036', 'Congressional Budget Office', 'https://www.cbo.gov/publication/62539'],
+  ['What Medicare spends per person, 2025', 'Medicare Trustees', 'https://www.cms.gov/oact/tr'],
   ['What people on Medicare pay, 2023', 'KFF', 'https://www.kff.org/medicare/key-facts-about-health-care-affordability-for-people-with-medicare/'],
+  ['What Medicaid spends per person, 2024', 'MACPAC', 'https://www.macpac.gov/wp-content/uploads/2026/12/EXHIBIT-22.-Medicaid-Benefit-Spending-Per-FYE-Enrollee-by-State-and-Eligibility-Group-FY-2024.pdf'],
+  ['Care for uninsured people, 2013', 'KFF', 'https://www.kff.org/affordable-care-act/uncompensated-care-for-the-uninsured-in-2013-a-detailed-examination/'],
   ['US health spending, 1960 to 2025', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet'],
   ['Total wages and prices, 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A4102C1A027NBEA'],
   ['How pay is spread among workers, 2023', 'Social Security Administration', 'https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2023'],
