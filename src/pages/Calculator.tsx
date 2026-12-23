@@ -127,6 +127,7 @@ export function Calculator() {
                 <output htmlFor={`${id}-yrs`} className="tabular">{years}</output>
               </div>
               <input id={`${id}-yrs`} type="range" min={1} max={MAX_YEARS} value={years} onChange={(e) => setYears(Number(e.target.value))} />
+              <p className="hint">Most people start lower and climb, so we assume your pay rose about 1% a year faster than everyone else's.</p>
             </div>
           </section>
           <section className="in-group" aria-labelledby={`${id}-div`}>
@@ -201,9 +202,10 @@ export function Calculator() {
             <summary>How this is worked out</summary>
             <ul className="sub">
               <li>We find your place among American adults in {data.year}, the latest year with full data, and look up what someone in that place would get if the same total income were divided the other way.</li>
+              <li>We don't assume you always made what you make now. Going back in time, we move you down the line by about 1% a year. That fits US pay by age: full-time workers aged 45 to 54 typically make about 20% more than those aged 25 to 34 (Bureau of Labor Statistics, 2026). Your own path could be steeper or flatter.</li>
               <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
               <li>The wealth figure invests part of each year's change and grows it {Math.round(SP500_REAL_RETURN * 100)}% a year, roughly what the S&amp;P 500 has returned since 1928 after inflation with dividends reinvested (NYU Stern, Damodaran). The change is before taxes, so what you could really invest would be smaller.</li>
-              <li>It assumes you kept the same place in line all along, and that the economy would have been the same size. <Link href="/tradeoffs/">Would it be?</Link></li>
+              <li>It assumes the economy would have been the same size. <Link href="/tradeoffs/">Would it be?</Link></li>
               <li>Incomes at the very top are estimated from tax records and national accounts (World Inequality Database). Another research team finds a smaller top 1% share; Methods compares the two.</li>
               <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>
             </ul>

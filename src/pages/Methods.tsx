@@ -358,7 +358,10 @@ export function Methods() {
             The first page uses the same steps with one income box. The income is treated as wages, scaled as above to find
             your percentile (a couple's income is split between two adults). Results are then scaled back, so they are in
             the same terms as the pay you typed. The total over your working years is the career calculation above for the
-            latest N years of data, ending in {v.latest}, and the wealth figure uses the
+            latest N years of data, ending in {v.latest}, with one change: your place in line starts lower and climbs. For a year
+            k years ago we use the percentile of your income divided by 1.01 to the power k. Median full-time pay is $1,407 a week at ages 45 to 54 and
+            $1,173 at 25 to 34 (Bureau of Labor Statistics, third quarter of 2026), about 0.9% a year. Pay climbs faster than that
+            in the first years of work and levels off later. Also, the wealth figure uses the
             share you choose to invest (50% to start) and a steady 7% a year. That is a rough long-run S&amp;P 500 average after inflation
             with dividends reinvested: Aswath Damodaran's tables at NYU Stern show about 10% a year for 1928 to 2025, and
             prices rose about 3% a year. It is not year-by-year history or a promise, and fees and taxes would lower it.

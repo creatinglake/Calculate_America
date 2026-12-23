@@ -6,7 +6,7 @@
  * $50,000 on screen and the differences are in the same terms as their pay.
  */
 import {
-  accumulate, career, counterfactual, fromDataFile, fromFifthShares, mean, place, shapeOf,
+  accumulate, counterfactual, fromDataFile, fromFifthShares, mean, place, shapeOf,
   type DataFile, type Distribution, type FifthShares, type Shape,
 } from '../engine';
 import type { Comparisons, Macro } from '../data/load';
@@ -70,6 +70,14 @@ export function wealthFor(hweal: DataFile, comparisons: Comparisons, year: numbe
   return { p0: comparisons.bins.map((b) => b.p0), p1: comparisons.bins.map((b) => b.p1), avg: y.avg, thr: y.thr };
 }
 
+/**
+ * Most people start lower in line and climb. This is how much faster than
+ * everyone else's a typical person's pay grows each year of work. Median
+ * full-time pay is 20% higher at 45 to 54 than at 25 to 34 (BLS, third quarter
+ * of 2026), or about 0.9% a year; it rises faster before that and levels off after.
+ */
+export const TYPICAL_CLIMB = 0.01;
+
 export interface SimpleResult {
   percentile: number;
   newIncome: number;
@@ -84,7 +92,7 @@ export interface SimpleResult {
 
 export function simpleResult(
   data: SimpleData, scenario: Distribution,
-  input: { income: number; couple: boolean; years: number; saveRate: number; realReturn: number },
+  input: { income: number; couple: boolean; years: number; saveRate: number; realReturn: number; climb?: number },
 ): SimpleResult {
   const answers = { wages: input.income, selfEmployment: 0, capital: 0, pensions: 0, sharesFinances: input.couple };
   const mine = place(answers, data.compToWages, data.cpiRatio).perAdultDataDollars;
@@ -94,7 +102,14 @@ export function simpleResult(
   const percentile = T.Q.rank(mine);
   const newIncome = counterfactual(percentile, T.mean, S) * back;
   const firstYear = data.year - input.years + 1;
-  const flows = career(percentile, firstYear, data.shapes, S).byYear.map((r) => ({ year: r.year, amount: r.difference * back }));
+  // Each past year uses the place in line that person would have had by then.
+  const climb = input.climb ?? TYPICAL_CLIMB;
+  const flows = Array.from({ length: input.years }, (_, i) => {
+    const year = firstYear + i;
+    const then = T.Q.rank(mine / (1 + climb) ** (data.year - year));
+    const now = data.shapes.get(year)!;
+    return { year, amount: (counterfactual(then, now.mean, S) - now.Q.q(then)) * back };
+  });
   const saved = accumulate(flows, input.saveRate, input.realReturn);
   let total = 0;
   const byYear = flows.map((f, i) => ({ year: f.year, total: (total += f.amount), wealth: saved.byYear[i]!.balance }));

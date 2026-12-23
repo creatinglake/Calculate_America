@@ -124,6 +124,15 @@ SOURCES = [
         "citation": "World Bank, World Development Indicators, NY.GDP.PCAP.KD and NY.GDP.PCAP.PP.KD.",
     },
     {
+        "id": "bls-age",
+        "title": "BLS, Usual Weekly Earnings of Wage and Salary Workers, Table 3, third quarter 2026",
+        "url": "https://www.bls.gov/news.release/wkyeng.t03.htm",
+        "files": [],
+        "used_for": "Size of the typical climb in pay over a career on the calculator page (about 1% a year).",
+        "license": "Public domain (US government).",
+        "citation": "US Bureau of Labor Statistics, Usual Weekly Earnings, Table 3, third quarter 2026.",
+    },
+    {
         "id": "forbes",
         "title": "Forbes, The World's Billionaires (2023 and 2026 lists)",
         "url": "https://www.forbes.com/billionaires/",

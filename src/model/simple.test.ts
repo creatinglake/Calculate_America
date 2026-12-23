@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fifthShares } from '../engine';
+import { career, fifthShares, shapeOf } from '../engine';
 import { loadData } from '../engine/test/data';
 import type { Comparisons, Macro } from '../data/load';
-import { distributionFor, prepare, simpleResult, type Choice } from './simple';
+import { TYPICAL_CLIMB, distributionFor, prepare, simpleResult, type Choice } from './simple';
 
 const json = <T,>(name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as T;
 const data = prepare(loadData('us-ptinc'), json<Comparisons>('comparisons'), json<Macro>('us-macro'));
@@ -27,6 +27,21 @@ describe('simple calculator', () => {
     expect(r.byYear).toHaveLength(20);
     expect(r.firstYear).toBe(data.year - 19);
     expect(r.byYear.at(-1)!.total).toBeCloseTo(r.total, 6);
+  });
+
+  it('with no climb it is the plain career sum at one place in line', () => {
+    const r = run('1963', { climb: 0, saveRate: 1, realReturn: 0 });
+    const c = career(r.percentile, r.firstYear, data.shapes, shapeOf(distributionFor(data, '1963', null)!));
+    const back = r.yearly / c.byYear.at(-1)!.difference;
+    expect(r.total).toBeCloseTo(c.total * back, 4);
+  });
+
+  it('a climb changes past years but not this year', () => {
+    const flat = run('1963', { income: 100000, climb: 0 }), up = run('1963', { income: 100000 });
+    expect(TYPICAL_CLIMB).toBe(0.01);
+    expect(up.yearly).toBe(flat.yearly);
+    expect(up.total).toBeGreaterThan(flat.total);
+    expect(run('1963', { years: 50 }).byYear).toHaveLength(50);
   });
 
   it('saving everything with no return equals the extra income', () => {

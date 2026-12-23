@@ -5,7 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 ## 2026-12-22
 - Income slider: start at $1,000 and round to the nearest $1,000. Savings slider: label it "Amount saved", 0% to 100%.
 - Top 1% table: column titles bigger and colored. The wealth view should compare today with the chosen split, like income does (done for 1963, 1980, Sweden and equal; custom sliders only divide income).
-- Open question, nothing changed yet: years worked keeps today's place in line for every past year, but most people start lower and climb.
+- Years worked kept today's place in line for every past year, but most people start lower and climb. Adam chose to build in a typical climb (1% a year faster than everyone else). An optional "what did you make when you started?" box could come later.
 - Every section needs a very short colored title that says what the number is at a glance (extra income per year, wealth built up). The full sentence stays underneath.
 - Comparison tables must show the same things in the same units for today and the chosen division: total money, percent of all income, and what each person makes.
 - Income: a slider as well as a box to type in. Explain what "a couple's income" does, since the changing result was confusing.
