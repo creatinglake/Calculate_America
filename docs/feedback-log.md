@@ -5,7 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 ## 2026-12-22
 - Home page: good overall but too much like a plain app site. Wants it more personal and warm, dislikes the vivid purple, and wants a Calculate America icon that differs from Your Share's pie. Unsure about a flag calculator. Second version: kitchen table drawing, red, blue and wheat.
 - Wants a Calculate America home page in light mode: purpose, a big "Try Your Share" button, Your Share in the navigation, and a note that healthcare economics is next. First proposal: `docs/mockups/home.html`.
-- Trade-offs page goes on the site. No notes on any page about James or Adam reviewing things, and don't mention James on the site. The empty "The case" page is gone too.
+- Trade-offs page goes on the site. No notes on any page about James or Adam reviewing things, and no mention of James except as methods advisor (credit on About). The empty "The case" page is gone too.
 - Remove the "income and wealth over time" chart; the summary ends the page.
 - Name decided: Your Share. Asked to put the simple version live. The trade-offs draft stays unlinked until James checks its sources.
 - "Amount saved" makes no sense for a loss. For a loss there's no slider: it shows the whole loss, as if all of it had been invested.
