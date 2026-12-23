@@ -5,6 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-23: healthcare draft 2, full cost to society
 
+- Taxes on the wealthy are one bundle, not separate sliders: nothing extra, some, or a lot, with a short note always in view saying what it would take. Built with the Yale Budget Lab's tool, which scores the pieces together. It replaces the extra investment tax slider below (kept at the git tag `health-extra-investment-slider`) and the switch for taxing investment income, which is now always on.
 - Extra tax on investment income over $250,000 a year: starts at 10 points, slider from 0 to 20, always called extra, with the full rate under it. The model now counts people selling fewer investments when the tax goes up (peak total rate 42.5%, the middle of Agersnap and Zidar's 38% to 47%), for the main tax on investments too.
 - Paying for it: the new tax skips the first $30,000 by default (Adam first said $50,000, then chose $30,000 with the slider kept), covers investment income too, and always sits next to what people pay now, as a share of pay. The page says who would pay more and that employers pay most of today's premium.
 - The opening shows only everyone in the US, for 1 person or a family of 4. Kinds of insurance there skew the cost to society. They stay only above the four options, to show a household's bottom line.

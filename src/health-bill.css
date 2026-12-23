@@ -71,6 +71,7 @@
   .hb-skip label{display:grid;gap:4px}.hb-skip input{width:100%;height:44px;accent-color:var(--main);margin:0}
   .hb-range{margin-top:-8px}.hb-three{grid-template-columns:1fr}
   .hb-payfor table{width:100%;font-size:17px}.hb-payfor caption{text-align:left;font-weight:700;padding-bottom:6px}.hb-payfor td b{font-size:22px}.hb-payfor small{display:block;font-size:14.5px;color:var(--soft)}
+  .hb-payfor>div{display:grid;gap:10px}.hb-parts{display:grid;gap:10px;padding:6px 0;margin:0;list-style:none}.hb-parts li{display:grid;grid-template-columns:1fr auto;gap:14px;font-size:16px}.hb-parts b{white-space:nowrap}.hb-skip .hb-choice button{display:inline-block;min-height:0;padding:9px 18px;font-size:16px;background:#fff;border:1px solid #8aa39c}.hb-skip .hb-choice button[aria-pressed=true]{background:var(--main);color:#fff}
   .hb-now{display:grid;gap:10px}.hb-options{display:grid;gap:20px}
   .hb-options>li{border:1.5px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,26px);display:grid;gap:12px;align-content:start;font-size:17px}
   .hb-diff{font-size:20px;font-weight:800}.hb-save{color:var(--main)}.hb-more{color:#a93720}

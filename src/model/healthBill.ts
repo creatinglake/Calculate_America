@@ -9,7 +9,7 @@
  * income if you choose, on every dollar or only above the first part each person earns. Taxes that already pay
  * for healthcare keep doing so.
  */
-import { AVERAGE, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, INVESTMENTS_LEFT, INVESTORS, NATION, PEOPLE_2024, PLANS_RANGE, STUDIES, US, type Country } from '../data/healthcare';
+import { AVERAGE, BUNDLES, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, GAINS, INVESTMENTS_LEFT, NATION, PEOPLE_2024, PLANS_RANGE, STUDIES, US, type Country, type Wealthy } from '../data/healthcare';
 
 export const COVERAGE = ['average', 'job', 'own', 'medicare', 'medicaid', 'none'] as const;
 export type Coverage = (typeof COVERAGE)[number];
@@ -104,25 +104,25 @@ function raised(system: System, change: number, shared: boolean): number {
   return system === 'plans' ? all / 2 : all;
 }
 
-/** How the new tax works: income each person keeps free of it, whether it covers investments, and any extra rate on large investment income. */
-export interface Tax { skip: number; invest: boolean; extra: number }
-export const PAY_ONLY: Tax = { skip: 0, invest: false, extra: 0 };
+/** How the new tax works: income each person keeps free of it, whether it covers investments, and how much more the wealthy pay in other taxes. */
+export interface Tax { skip: number; invest: boolean; wealthy: Wealthy }
+export const PAY_ONLY: Tax = { skip: 0, invest: false, wealthy: 'none' };
 
 /**
- * New money from taxing `base` billions of gains `rate` more. People sell less as the
- * total rate goes up, which also loses some of the tax they pay today.
+ * New money from taxing gains `rate` more, on top of `now`. People sell less as the
+ * total rate goes up, which also loses some of the tax they already pay.
  */
-function fromGains(base: number, rate: number): number {
-  return base * ((INVESTORS.topRate + rate) * Math.exp(-rate / INVESTORS.peak) - INVESTORS.topRate);
-}
+const fromGains = (base: number, now: number, rate: number, peak: number) => base * ((now + rate) * Math.exp(-rate / peak) - now);
 
-/** What the new tax brings in at a given rate, in billions. */
-export function brings(rate: number, { skip, invest, extra }: Tax): number {
-  const i = skip / 5000, pay = NATION.wages * (1 - FIRST_PAY[i]!) * rate;
+/** What the new tax brings in at a given rate, plus the taxes on the wealthy, in billions. */
+export function brings(rate: number, { skip, invest, wealthy }: Tax): number {
+  const i = skip / 5000, bundle = wealthy === 'none' ? undefined : BUNDLES[wealthy];
+  const pay = NATION.wages * (1 - FIRST_PAY[i]!) * rate + (bundle?.raises ?? 0);
   if (!invest) return pay;
-  const left = INVESTMENTS_LEFT[i]!, { gains, topGains, topOther } = INVESTORS;
-  return pay + (NATION.investments - gains) * left * rate + topOther * extra
-    + fromGains(gains * left - topGains, rate) + fromGains(topGains, rate + extra);
+  const left = INVESTMENTS_LEFT[i]!, now = bundle?.gains ?? GAINS.topRate, peak = bundle ? GAINS.peakAtDeath : GAINS.peak;
+  // The bundle's own total already counts the sales it puts off. That leaves fewer gains here.
+  const gains = GAINS.total * left * Math.exp(-(now - GAINS.topRate) / peak);
+  return pay + (NATION.investments - GAINS.total) * left * rate + fromGains(gains, now, rate, peak);
 }
 
 /** The tax rate on income above the first `skip` dollars each person earns. `skip` goes from 0 to 100,000 in steps of 5,000. */
@@ -133,9 +133,9 @@ export function payCharge(system: System, change: number, tax: Tax = PAY_ONLY, s
   return high;
 }
 
-/** What one household owes: the tax on everything above what it skips, plus any extra on large investment income. */
-export function owed(rate: number, pay: number, invested: number, adults: number, { skip, invest, extra }: Tax): number {
-  return Math.max(0, pay + (invest ? invested : 0) - skip * adults) * rate + (invest ? Math.max(0, invested - INVESTORS.line) * extra : 0);
+/** What one household owes in the new tax, on everything above what it skips. */
+export function owed(rate: number, pay: number, invested: number, adults: number, { skip, invest }: Tax): number {
+  return Math.max(0, pay + (invest ? invested : 0) - skip * adults) * rate;
 }
 
 /** The other half under "everyone gets a private plan": the same premium for every adult not on Medicare or Medicaid. */
