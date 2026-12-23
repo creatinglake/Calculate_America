@@ -47,7 +47,7 @@ const SCENARIOS: readonly (readonly [Scenario, string, string])[] = [
 const nationChange = (bn: number) => (Math.abs(bn) < 5 ? 'no change' : `${big(Math.abs(bn))} ${bn < 0 ? 'less' : 'more'}`);
 
 export function Rebuild({ home, set }: { home: Household; set: (h: Household) => void }) {
-  const [skip, setSkip] = useState(50000), [invest, setInvest] = useState(true), [scenario, setScenario] = useState<Scenario>('match');
+  const [skip, setSkip] = useState(30000), [invest, setInvest] = useState(true), [scenario, setScenario] = useState<Scenario>('match');
   const match = scenario === 'match';
   const now = today(home), nowDirect = direct(now), average = home.coverage === 'average';
   const bills = OPTIONS.map((o) => ({ ...o, ...savings(o.id, home, scenario, skip, invest) }));

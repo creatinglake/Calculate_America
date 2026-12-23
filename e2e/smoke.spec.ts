@@ -142,12 +142,14 @@ test('health bill shows the full cost, who pays it, and savings with a range', a
   await page.getByRole('button', { name: 'With job insurance' }).click();
   await expect(today).toContainText('$31,700 full cost');
   await expect(bill).toHaveText('$66,668 a year');
-  // The tax skips the first $50,000 each and covers investments, and always sits next to what people pay now.
+  // The tax skips the first $30,000 each and covers investments, and always sits next to what people pay now.
   const rate = page.getByTestId('rate'), pay = page.getByTestId('payfor');
   await expect(page.getByText('18.5% of our whole economy')).toBeVisible();
+  await expect(rate).toContainText('14% of income above $30,000');
+  await expect(pay.getByRole('row', { name: /^\$150,000/ })).toContainText('21%$31,7008%$12,200');
+  await expect(pay.getByRole('row', { name: /^\$600,000/ })).toContainText('5%$31,70012%$73,400');
+  await page.getByRole('slider').fill('50000');
   await expect(rate).toContainText('18% of income above $50,000');
-  await expect(pay.getByRole('row', { name: /^\$150,000/ })).toContainText('21%$31,7006%$9,000');
-  await expect(pay.getByRole('row', { name: /^\$600,000/ })).toContainText('5%$31,70015%$89,800');
   await expect(free).toContainText('there\'s no new tax to pay');
   await page.getByRole('button', { name: 'Tax investment income too' }).click();
   await expect(rate).toContainText('22% of pay above $50,000');

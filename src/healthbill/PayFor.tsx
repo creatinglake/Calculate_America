@@ -18,7 +18,7 @@ export function PayFor({ size, scenario, skip, setSkip, invest, setInvest }: {
     <div className="hb-skip hb-payfor">
       <h3>How would we pay for it?</h3>
       <p>We already spend <b>{NATION.economy}% of our whole economy</b> on healthcare. You just don't see it as a tax.</p>
-      <button type="button" aria-pressed={skip > 0} onClick={() => setSkip(skip ? 0 : 50000)}><i aria-hidden />Skip the first part of each person's income</button>
+      <button type="button" aria-pressed={skip > 0} onClick={() => setSkip(skip ? 0 : 30000)}><i aria-hidden />Skip the first part of each person's income</button>
       <label>
         <span>Income each person keeps free of the new tax: <b>{usd(skip)}</b></span>
         <input type="range" min="0" max="100000" step="5000" value={skip} aria-valuetext={usd(skip)} onChange={(e) => setSkip(Number(e.target.value))} />
