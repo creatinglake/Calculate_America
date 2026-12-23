@@ -70,6 +70,7 @@
   .hb-skip button{display:flex;align-items:center;gap:12px;text-align:left;min-height:44px;background:none;border:0;padding:0;font-size:18px}.hb-skip button i{flex:none;width:48px;height:28px;border-radius:99px;background:#8aa39c;position:relative;transition:background .2s}.hb-skip button i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.hb-skip button[aria-pressed=true] i{background:var(--main)}.hb-skip button[aria-pressed=true] i::after{left:23px}
   .hb-skip label{display:grid;gap:4px}.hb-skip input{width:100%;height:44px;accent-color:var(--main);margin:0}
   .hb-range{margin-top:-8px}.hb-three{grid-template-columns:1fr}
+  .hb-payfor table{width:100%;font-size:17px}.hb-payfor caption{text-align:left;font-weight:700;padding-bottom:6px}.hb-payfor td b{font-size:22px}.hb-payfor small{display:block;font-size:14.5px;color:var(--soft)}
   .hb-now{display:grid;gap:10px}.hb-options{display:grid;gap:20px}
   .hb-options>li{border:1.5px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,26px);display:grid;gap:12px;align-content:start;font-size:17px}
   .hb-diff{font-size:20px;font-weight:800}.hb-save{color:var(--main)}.hb-more{color:#a93720}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVERAGE, COUNTRIES, FIRST_PAY, NATION, PEER_SHARE, STUDIES, US_SHARE } from '../data/healthcare';
+import { AVERAGE, COUNTRIES, FIRST_PAY, INVESTMENTS_LEFT, NATION, PEER_SHARE, STUDIES, US_SHARE } from '../data/healthcare';
 import { COVERAGE, SYSTEMS, changeFor, direct, gap, marketplacePremium, nation, payCharge, planPremium, savings, today, typical, under, withPay } from './healthBill';
 
 const job = typical('job', 'family');
@@ -22,14 +22,25 @@ describe('health bill', () => {
     expect(marketplacePremium('one', 62600)).toBeLessThan(AVERAGE.benchmark.one);
   });
   it('raises exactly what the country stops paying', () => {
-    expect(payCharge('free', 0) * NATION.wages).toBeCloseTo(1766 - 100 + 588.4 + 171.5, 6);
-    const plans = payCharge('plans', 0.1) * NATION.wages + planPremium(0.1) * NATION.otherAdults;
+    expect(payCharge('free', 0, 0, false, false) * NATION.wages).toBeCloseTo(1766 - 100 + 588.4 + 171.5, 6);
+    const plans = payCharge('plans', 0.1, 0, false, false) * NATION.wages + planPremium(0.1) * NATION.otherAdults;
     expect(plans).toBeCloseTo(1766 - 100 + 588.4 / 2 + 569.9, 6);
   });
   it('raises the same money wherever the line on pay is drawn', () => {
-    FIRST_PAY.forEach((share, i) => expect(payCharge('free', 0, i * 5000) * NATION.wages * (1 - share)).toBeCloseTo(payCharge('free', 0) * NATION.wages, 6));
+    FIRST_PAY.forEach((share, i) => expect(payCharge('free', 0, i * 5000, false, false) * NATION.wages * (1 - share)).toBeCloseTo(payCharge('free', 0, 0, false, false) * NATION.wages, 6));
     expect(under('free', job, 0, 50000).levy).toBe(0);
     expect(FIRST_PAY).toHaveLength(21);
+  });
+  it('raises the same money when investment income is taxed too', () => {
+    expect(INVESTMENTS_LEFT).toHaveLength(FIRST_PAY.length);
+    FIRST_PAY.forEach((first, i) => {
+      const rate = payCharge('free', 0, i * 5000);
+      expect(rate * (NATION.wages * (1 - first) + NATION.investments * INVESTMENTS_LEFT[i]!)).toBeCloseTo(1766 - 100 + 588.4 + 171.5, 6);
+      expect(rate).toBeLessThan(payCharge('free', 0, i * 5000, false, false));
+    });
+    const investor = { ...job, invest: 50000 };
+    expect(under('free', investor, 0, 50000).levy).toBeCloseTo(50000 * payCharge('free', 0, 50000), 6);
+    expect(under('free', investor, 0, 50000, false, false).levy).toBe(0);
   });
   it('for the average American, savings are the change in the national total', () => {
     for (const s of ['plans', 'copays', 'free'] as const) for (const d of [-0.13, 0, 0.206]) {

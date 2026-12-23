@@ -3,6 +3,10 @@
 /** National totals for 2025, in billions of dollars (CMS, Medicare Trustees, BEA, Census). */
 export const NATION = {
   health: 5699, privateInsurance: 1766, outOfPocket: 588.4, medicarePremiums: 171.5, wages: 12999,
+  /** Share of the whole economy, percent (CMS). */
+  economy: 18.5,
+  /** Interest, dividends and net gains from selling investments, on 2023 tax returns (IRS). Not raised to 2025, since gains swing a lot. */
+  investments: 1764,
   /** Tax credits already pay for this much private insurance a year (CBO, 2026, rounded). */
   taxCredits: 100,
   /** Billions of people: everyone, and adults on neither Medicare nor Medicaid (269.8 million, less 69.3 and 39.3). */
@@ -11,6 +15,13 @@ export const NATION = {
 
 /** Share of all pay that falls in the first $0, $5,000, $10,000 ... $100,000 each worker earns (Social Security, 2023). */
 export const FIRST_PAY = [0, 0.0739, 0.142, 0.2056, 0.2652, 0.321, 0.373, 0.421, 0.4648, 0.5045, 0.5403, 0.5726, 0.6016, 0.6277, 0.6512, 0.6724, 0.6915, 0.7088, 0.7245, 0.7388, 0.7518] as const;
+
+/**
+ * Share of investment income left to tax when the first $0, $5,000 ... $100,000 of each adult's income is skipped.
+ * Worked out from the IRS table by income group, 2023, on the cautious side: every tax return skips two adults' worth,
+ * and what's skipped is spread evenly over pay and investments.
+ */
+export const INVESTMENTS_LEFT = [1, 0.9535, 0.9138, 0.8815, 0.852, 0.8243, 0.7999, 0.7772, 0.7568, 0.7364, 0.716, 0.6984, 0.6876, 0.6769, 0.6661, 0.6553, 0.6446, 0.6338, 0.623, 0.6122, 0.6015] as const;
 
 /** Average costs for one person or household, a year. */
 export const AVERAGE = {
@@ -92,6 +103,7 @@ export const HEALTH_SOURCES = [
   ['US health spending, 1960 to 2025', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet'],
   ['Total wages and prices, 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A4102C1A027NBEA'],
   ['How pay is spread among workers, 2023', 'Social Security Administration', 'https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2023'],
+  ['Investment income by income group, 2023', 'IRS, Table 1.4', 'https://www.irs.gov/pub/irs-soi/23in14ar.xls'],
   ['Number of adults, 2025', 'Census Bureau', 'https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html'],
   ['Number of people on Medicaid, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights'],
   ['Smaller fixes, and covering everyone with private or public plans, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],

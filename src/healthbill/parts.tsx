@@ -27,7 +27,7 @@ export function Band({ id, tone, title, lead, children }: { id?: string; tone?: 
   );
 }
 
-const PARTS = [['premium', 'Premiums, from you and your employer'], ['levy', 'New charge on pay'], ['atCare', 'What you pay for care'], ['others', 'Taxpayers and others']] as const;
+const PARTS = [['premium', 'Premiums, from you and your employer'], ['levy', 'New tax'], ['atCare', 'What you pay for care'], ['others', 'Taxpayers and others']] as const;
 
 export function BillBar({ bill, max }: { bill: Bill; max: number }) {
   const shown = PARTS.filter(([k]) => bill[k] > 0);

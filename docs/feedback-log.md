@@ -5,6 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-23: healthcare draft 2, full cost to society
 
+- Paying for it: the new tax skips the first $50,000 by default, covers investment income too, and always sits next to what people pay now, as a share of pay. The page says who would pay more and that employers pay most of today's premium.
 - The opening shows only everyone in the US, for 1 person or a family of 4. Kinds of insurance there skew the cost to society. They stay only above the four options, to show a household's bottom line.
 - Besides other countries, compare with what the studies say we could achieve, as scenarios. Built as a list to pick from: other countries' spending, six study results, and the middle of them all. The four options follow the pick.
 - Added Yale's 2026 update (19.7% less, not yet peer reviewed). It moves the middle of the studies from 3.8% more to about no change. The private plan option now uses Urban Institute's universal coverage plans instead of a borrowed Medicare for All range.
