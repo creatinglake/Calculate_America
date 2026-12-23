@@ -37,7 +37,8 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   for (const name of ['Extra income per year', 'Total extra income', 'Extra wealth built up']) await expect(page.getByRole('heading', { name })).toBeVisible();
   await page.getByRole('radio', { name: /^America in 1963/ }).check();
   await page.getByLabel('Income per year, before taxes').fill('900,000');
-  await expect(page.getByText(/^Taken out of savings/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lost wealth' })).toBeVisible();
+  await expect(page.getByText(/^Amount saved/)).toHaveCount(0);
   const summary = page.getByRole('region', { name: /If America divided its income the way it did in 1963, you would come out behind/ });
   await expect(summary.getByText(/less income every year/)).toBeVisible();
   await expect(summary.locator('.share-text')).not.toContainText('$');

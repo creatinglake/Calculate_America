@@ -18,7 +18,7 @@ export function Summary({ result, phrase, split, years, save, couple, gains }: {
   const percent = `${Math.round(save * 100)}%`;
   const span = `${years} ${years === 1 ? 'year' : 'years'}`;
   const savedLine = direction < 0
-    ? `less wealth after ${span}, if ${percent} of the lost income had come out of savings`
+    ? `less wealth after ${span}, if all of the lost income had been invested`
     : `more wealth after ${span}, if ${who} had saved ${percent} of the extra income`;
   return (
     <section className="card summary" id="summary" aria-labelledby="summary-h">
@@ -26,7 +26,7 @@ export function Summary({ result, phrase, split, years, save, couple, gains }: {
       <h2 id="summary-h" className="summary-h">If America divided its income {split ? phrase : 'the way you set it'}, {verdict}.</h2>
       <div className="summary-nums">
         <p><strong data-negative={income < 0}>{money(Math.abs(result.yearly))}</strong>{income < 0 ? 'less' : income > 0 ? 'more' : 'change in'} income every year, in today's dollars</p>
-        <p><strong data-negative={wealth < 0}>{money(Math.abs(result.wealth))}</strong>{wealth === 0 ? `change in wealth after ${span}, with ${percent} ${direction < 0 ? 'coming out of savings' : 'saved'}` : savedLine}</p>
+        <p><strong data-negative={wealth < 0}>{money(Math.abs(result.wealth))}</strong>{wealth === 0 ? `change in wealth after ${span}, with ${percent} saved` : savedLine}</p>
       </div>
       {income !== 0 && (
         <p className="result-text">

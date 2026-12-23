@@ -57,9 +57,13 @@ export function Calculator() {
   const amount = parseAmount(income);
   const valid = Number.isFinite(amount) && amount > 0;
   const result = useMemo(
-    () => (data && scenario && valid
-      ? simpleResult(data, scenario, { income: amount, couple, years, saveRate: save, realReturn: SP500_REAL_RETURN })
-      : null),
+    () => {
+      if (!data || !scenario || !valid) return null;
+      const run = (saveRate: number) => simpleResult(data, scenario, { income: amount, couple, years, saveRate, realReturn: SP500_REAL_RETURN });
+      const r = run(save);
+      // A loss has no savings choice to make, so it always counts in full.
+      return r.wealthIfAll < 0 ? run(1) : r;
+    },
     [data, scenario, valid, amount, couple, years, save],
   );
 
@@ -203,21 +207,23 @@ export function Calculator() {
                   <p className="fine">Each year's change, added up.</p>
                 </div>
                 <div className="tile">
-                  <h3 className="glance" data-negative={tone(result.wealth)}>{losing ? 'Less' : 'Extra'} wealth built up</h3>
+                  <h3 className="glance" data-negative={tone(result.wealth)}>{losing ? 'Lost wealth' : 'Extra wealth built up'}</h3>
                   <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</p>
                   <p className="tile-line">{losing
-                    ? <>Change in wealth today if {percent} of the lost income had come out of your S&amp;P 500 savings</>
+                    ? <>What the lost income could have grown to in the S&amp;P 500</>
                     : <>Change in wealth today if you'd saved {percent} of it in the S&amp;P 500</>}</p>
-                  <div className="slider-row save-row">
-                    <label htmlFor={`${id}-save`}>{losing ? 'Taken out of savings' : 'Amount saved'}</label>
-                    <output htmlFor={`${id}-save`} className="tabular">{percent}</output>
-                  </div>
-                  <input id={`${id}-save`} type="range" min={0} max={100} step={5} value={Math.round(save * 100)}
-                    aria-valuetext={percent} onChange={(e) => setSave(Number(e.target.value) / 100)} />
-                  <p className="slide-ends" aria-hidden><span>0%</span><span>100%</span></p>
-                  <p className="fine">{losing
-                    ? "With less income, you'd save less, spend less, or both. This is how much would come out of saving. Assumes savings grow "
-                    : "How much of the extra income you'd have put away. Assumes it grew "}{Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
+                  {!losing && (
+                    <>
+                      <div className="slider-row save-row">
+                        <label htmlFor={`${id}-save`}>Amount saved</label>
+                        <output htmlFor={`${id}-save`} className="tabular">{percent}</output>
+                      </div>
+                      <input id={`${id}-save`} type="range" min={0} max={100} step={5} value={Math.round(save * 100)}
+                        aria-valuetext={percent} onChange={(e) => setSave(Number(e.target.value) / 100)} />
+                      <p className="slide-ends" aria-hidden><span>0%</span><span>100%</span></p>
+                    </>
+                  )}
+                  <p className="fine">{losing ? 'This counts all of it as invested. ' : "How much of the extra income you'd have put away. "}Assumes it grew {Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
                 </div>
               </div>
               {mixed && (
@@ -237,7 +243,7 @@ export function Calculator() {
               <li>We find your place among American adults in {data.year}, the latest year with full data, and look up what someone in that place would get if the same total income were divided the other way.</li>
               <li>We don't assume you always made what you make now. Going back in time, we move you down the line by about 1% a year. That fits US pay by age: full-time workers aged 45 to 54 typically make about 20% more than those aged 25 to 34 (Bureau of Labor Statistics, 2026). Your own path could be steeper or flatter.</li>
               <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
-              <li>The wealth figure invests part of each year's change and grows it {Math.round(SP500_REAL_RETURN * 100)}% a year, roughly what the S&amp;P 500 has returned since 1928 after inflation with dividends reinvested (NYU Stern, Damodaran). The change is before taxes, so what you could really invest would be smaller.</li>
+              <li>The wealth figure invests part of each year's change (all of it, if you'd make less) and grows it {Math.round(SP500_REAL_RETURN * 100)}% a year, roughly what the S&amp;P 500 has returned since 1928 after inflation with dividends reinvested (NYU Stern, Damodaran). The change is before taxes, so what you could really invest would be smaller.</li>
               <li>It assumes the economy would have been the same size. In real life that depends on the policies used. <Link href="/tradeoffs/">Would it be?</Link></li>
               <li>Incomes at the very top are estimated from tax records and national accounts (World Inequality Database). Another research team finds a smaller top 1% share; Methods compares the two.</li>
               <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>
