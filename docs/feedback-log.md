@@ -3,6 +3,14 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 
+## 2026-12-23: healthcare draft 3, much simpler
+
+- Only two sizes, 1 person or a family of 4. The kinds of insurance, "use your own numbers", the list of scenarios and the sections on the studies are gone.
+- One savings figure: get halfway to what the six other countries spend, called a goal and not a prediction. The page names only the 2026 Yale study as close support. One sentence above the sources gives the range of other US studies.
+- The history section is now "How we pulled away from other countries", because it shows that the gap grew, not why.
+- The tax slider and the choice for the wealthy stay, next to one labeled example household.
+- The version before this is kept at the git tag `health-before-simplify`.
+
 ## 2026-12-23: healthcare draft 2, full cost to society
 
 - Taxes on the wealthy are one bundle, not separate sliders: nothing extra, some, or a lot, with a short note always in view saying what it would take. Built with the Yale Budget Lab's tool, which scores the pieces together. It replaces the extra investment tax slider below (kept at the git tag `health-extra-investment-slider`) and the switch for taxing investment income, which is now always on.

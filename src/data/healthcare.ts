@@ -9,8 +9,8 @@ export const NATION = {
   investments: 1764,
   /** Tax credits already pay for this much private insurance a year (CBO, 2026, rounded). */
   taxCredits: 100,
-  /** Billions of people: everyone, and adults on neither Medicare nor Medicaid (269.8 million, less 69.3 and 39.3). */
-  people: 0.3419, otherAdults: 0.1612,
+  /** Billions of people. */
+  people: 0.3419,
 } as const;
 
 /** Share of all pay that falls in the first $0, $5,000, $10,000 ... $100,000 each worker earns (Social Security, 2023). */
@@ -66,24 +66,8 @@ export const AVERAGE = {
   person: 16667,
   /** Job insurance, 2026 (KFF). */
   job: { one: { you: 1672, all: 9804 }, family: { you: 7471, all: 28303 } },
-  /** Marketplace benchmark plan, 2026: $625 a month at age 40 (KFF). A child costs 0.765 / 1.278 as much under the federal age scale. */
-  benchmark: { one: 625 * 12, family: Math.round(625 * 12 * (2 + (2 * 0.765) / 1.278)) },
   /** Spent at the doctor, hospital or pharmacy, per person, 2025 (CMS). */
   atCare: 1717,
-  /** Medicare: what the program spends on each person, 2025 (Trustees), and what each person pays, premiums included, 2023 (KFF). */
-  medicare: { program: 18650, person: 6459 },
-  /** The basic Medicare Part B premium, 2026: $202.90 a month (Medicare Trustees). */
-  partB: 2435,
-  /** Medicaid spending per adult in the expansion group and per child, fiscal 2024 (MACPAC). */
-  medicaid: { adult: 8685, child: 4683 },
-  /** People uninsured all year, under 65: paid themselves, and paid by others. KFF's 2013 figures ($500 and $1,943), raised with US health spending per person since then. */
-  uninsured: { person: 923, others: 3588 },
-} as const;
-
-/** The 2026 marketplace tax credit: percent of income people pay for the benchmark plan, by income as a share of the poverty line (IRS). */
-export const CREDIT = {
-  poverty: { one: 15650, family: 32150 },
-  steps: [[0, 1.33, 2.1, 2.1], [1.33, 1.5, 3.14, 4.19], [1.5, 2, 4.19, 6.6], [2, 2.5, 6.6, 8.44], [2.5, 3, 8.44, 9.96], [3, 4.000001, 9.96, 9.96]],
 } as const;
 
 /** Health spending as a share of the economy, 1970 to 2024 (OECD, by way of the Peterson-KFF tracker). */
@@ -110,42 +94,20 @@ export const COUNTRIES: readonly Country[] = [
   { name: 'Japan', spend: 5790, life: 84.1, skipped: 10, surgery: null, how: 'Everyone has public insurance through work or where they live. The government sets one price list for the whole country.', limit: '10% to 30% of each bill, up to a monthly limit based on income' },
 ];
 
-/** `copays` marks a plan that still charges something at the doctor. */
-export interface Study { id: string; name: string; by: string; year: number; low: number; high?: number; copays?: boolean; url: string }
-/** Published estimates of how total US health spending would change under Medicare for All, in percent. */
-export const STUDIES: readonly Study[] = [
-  { id: 'yale26', name: 'Yale, newest study', by: 'Not yet reviewed by other experts', year: 2026, low: -19.7, url: 'https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/' },
-  { id: 'yale20', name: 'Yale, earlier study', by: 'Published in The Lancet', year: 2020, low: -13, url: 'https://doi.org/10.1016/S0140-6736(19)33019-3' },
-  { id: 'umass', name: 'University of Massachusetts', by: 'PERI', year: 2018, low: -9.6, url: 'https://peri.umass.edu/publication/economic-analysis-of-medicare-for-all/' },
-  { id: 'simple', name: 'Urban Institute, simpler plan', by: 'Some copays, fewer benefits', year: 2019, low: -6, copays: true, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
-  { id: 'rand', name: 'RAND', by: 'Higher if there are enough doctors to meet demand', year: 2019, low: 1.8, high: 9.8, url: 'https://www.rand.org/pubs/research_reports/RR3106.html' },
-  { id: 'broad', name: 'Urban Institute, broad plan', by: 'No copays, plus dental, vision and long-term care', year: 2019, low: 20.6, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
-];
-
-/** Covering everyone with a choice of private or public plans: Urban Institute's two options, 2019 ($22.6 and $19.1 billion less, of about $3.5 trillion). */
-export const PLANS_RANGE = [-0.006, -0.005] as const;
-/** Smaller fixes to today's system: Urban Institute's four options, 2019, from no increase to 1.1% more. */
-export const FIX_RANGE = [0, 0.011] as const;
-
 export const HEALTH_SOURCES = [
   ['Insurance through a job, 2026', 'KFF Employer Health Benefits Survey', 'https://www.kff.org/private-insurance/workers-now-pay-7471-on-average-annually-for-family-health-coverage-up-9-or-621-from-2025-benchmark-employer-health-benefits-survey-finds/'],
-  ['Marketplace premiums, 2026', 'KFF', 'https://www.healthsystemtracker.org/brief/higher-premium-payments-or-higher-deductibles-the-tradeoffs-aca-enrollees-face/'],
-  ['Who gets marketplace tax credits, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/files/document/health-insurance-exchanges-2026-open-enrollment-report.pdf'],
-  ['How the marketplace tax credit works, 2026', 'IRS, Rev. Proc. 2025-25', 'https://www.irs.gov/irb/2025-32_IRB'],
   ['Federal help for health insurance, 2026 to 2036', 'Congressional Budget Office', 'https://www.cbo.gov/publication/62539'],
-  ['What Medicare spends per person, 2025', 'Medicare Trustees', 'https://www.cms.gov/oact/tr'],
-  ['What people on Medicare pay, 2023', 'KFF', 'https://www.kff.org/medicare/key-facts-about-health-care-affordability-for-people-with-medicare/'],
-  ['What Medicaid spends per person, 2024', 'MACPAC', 'https://www.macpac.gov/wp-content/uploads/2026/12/EXHIBIT-22.-Medicaid-Benefit-Spending-Per-FYE-Enrollee-by-State-and-Eligibility-Group-FY-2024.pdf'],
-  ['Care for uninsured people, 2013', 'KFF', 'https://www.kff.org/affordable-care-act/uncompensated-care-for-the-uninsured-in-2013-a-detailed-examination/'],
+  ['Medicare for All savings, 2026, not yet reviewed by other experts', 'Yale School of Public Health', 'https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/'],
+  ['Smaller fixes, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
+  ['People without insurance, 2025', 'Census Bureau', 'https://www.census.gov/library/publications/2026/demo/p60-291.html'],
+  ['Size of the economy per person, 1970 to 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A939RX0Q048SBEA'],
   ['US health spending, 1960 to 2025', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet'],
   ['Total wages and prices, 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A4102C1A027NBEA'],
   ['How pay is spread among workers, 2023', 'Social Security Administration', 'https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2023'],
   ['Investment income by income group, 2023', 'IRS, Table 1.4', 'https://www.irs.gov/pub/irs-soi/23in14ar.xls'],
   ['How selling changes with the tax rate, 2021', 'Agersnap and Zidar, American Economic Review: Insights', 'https://www.aeaweb.org/doi/10.1257/aeri.20200535'],
   ['What higher taxes on the wealthy would raise, 2026', 'The Budget Lab at Yale', 'https://budgetlab.yale.edu/research/revenue-higher-taxes-top-tool'],
-  ['Number of adults, 2025', 'Census Bureau', 'https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html'],
-  ['Number of people on Medicaid, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights'],
-  ['Smaller fixes, and covering everyone with private or public plans, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
+  ['Number of people, 2025', 'Census Bureau', 'https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html'],
   ['Spending by country, 1970 to 2024', 'Peterson-KFF Health System Tracker, from OECD data', 'https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/'],
   ['Why the US spends more, 2025', 'KFF', 'https://www.kff.org/health-costs/how-do-healthcare-prices-and-use-in-the-u-s-compare-to-other-countries/'],
   ['US health spending, total and per person, 2024', 'American Medical Association, from CMS data', 'https://www.ama-assn.org/system/files/prp-national-health-expenditures-increased-healthcare-utilization.pdf'],

@@ -44,7 +44,7 @@ export function History() {
     setYear(Math.min(END, Math.max(HISTORY_START, Math.round(x.invert(((e.clientX - r.left) / r.width) * W)))));
   };
   return (
-    <Band tone="pale" title="How did it get this expensive?" lead="In 1970, we spent about the same share of our economy on healthcare as other wealthy countries. Then we pulled away.">
+    <Band tone="pale" title="How we pulled away from other countries" lead="In 1970, we spent only a little more of our economy on healthcare than other wealthy countries did. Then the gap kept growing.">
       <div className="hb-chart" ref={box}>
         <div className="hb-read">
           <p className="hb-year" data-testid="year">{year}</p>
@@ -68,15 +68,15 @@ export function History() {
         </svg>
       </div>
       <ul className="hb-facts hb-three">
-        <li><b>$2,265</b>US spending per person in 1970, in today's money</li>
-        <li><b>$16,667</b>US spending per person in 2025</li>
-        <li><b>About 80%</b>of the gap with other countries is hospital stays and doctor visits. We mostly pay higher prices.</li>
+        <li><b>$2,265</b>US spending per person in 1970, in today's money. That was about 7% of the economy.</li>
+        <li><b>$16,667</b>US spending per person in 2025. The economy grew to about 2.7 times its 1970 size per person, and healthcare went from about 7% of it to 18.5%.</li>
+        <li><b>About 80%</b>of the gap with other countries is hospital and doctor care. Americans see doctors less often and have shorter hospital stays, so the gap is mainly higher prices.</li>
       </ul>
       <details><summary>See the numbers as a table</summary>
         <table><thead><tr><th>Year</th><th>United States</th><th>Other wealthy countries</th></tr></thead>
           <tbody>{US_SHARE.map((v, i) => <tr key={i}><th>{HISTORY_START + i}</th><td>{v}%</td><td>{PEER_SHARE[i]}%</td></tr>)}</tbody></table>
       </details>
-      <p className="hb-fine">Other wealthy countries: the average of Australia, Austria, Belgium, Canada, France, Germany, Japan, the Netherlands, Sweden, Switzerland and the UK, for those with data each year. The two per-person figures come from a wider US measure than the comparison above. The 80% is for 2021, from the <a href="https://www.healthsystemtracker.org/spending/what-drives-health-spending-in-the-u-s-compared-to-other-countries/">Peterson-KFF Health System Tracker</a>.</p>
+      <p className="hb-fine">Other wealthy countries: the average of Australia, Austria, Belgium, Canada, France, Germany, Japan, the Netherlands, Sweden, Switzerland and the UK, for those with data each year. The per-person figures, the 7% and the 18.5% come from a wider US measure than the chart and the comparison above. The 80% is for 2021 and includes medicine given in hospitals and clinics, from the <a href="https://www.healthsystemtracker.org/spending/what-drives-health-spending-in-the-u-s-compared-to-other-countries/">Peterson-KFF Health System Tracker</a>.</p>
     </Band>
   );
 }

@@ -7,13 +7,12 @@ import { GettingSick } from '../healthbill/GettingSick';
 import { History } from '../healthbill/History';
 import { Band } from '../healthbill/parts';
 import { Rebuild } from '../healthbill/Rebuild';
-import { Studies } from '../healthbill/Studies';
 import { YourBill } from '../healthbill/YourBill';
-import { typical } from '../model/healthBill';
+import type { Size } from '../model/healthBill';
 import '../health-bill.css';
 
 export function HealthBill() {
-  const [home, setHome] = useState(() => typical('average', 'one'));
+  const [size, setSize] = useState<Size>('one');
   return (
     <div className="hb">
       <header><div className="hb-in">
@@ -21,13 +20,13 @@ export function HealthBill() {
         <Link href="/">Calculate America</Link>
       </div></header>
       <main>
-        <YourBill size={home.size} setSize={(s) => setHome(typical(home.coverage, s))} />
-        <Compare home={home} set={setHome} />
+        <YourBill size={size} setSize={setSize} />
+        <Compare size={size} setSize={setSize} />
         <History />
-        <Rebuild home={home} set={setHome} />
+        <Rebuild size={size} setSize={setSize} />
         <GettingSick />
-        <Studies />
         <Band title="Where the numbers come from">
+          <p>Our halfway goal is close to the 2026 Yale study. Other studies of Medicare for All in the US range from <a href="https://doi.org/10.1016/S0140-6736(19)33019-3">13% less</a> total spending to <a href="https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf">21% more</a>. They make different guesses about prices, how much care people would use, and what the plan would cover.</p>
           <ul className="hb-sources">{HEALTH_SOURCES.map(([what, who, url]) => <li key={what}><a href={url}>{what}</a><span>{who}</span></li>)}</ul>
         </Band>
       </main>

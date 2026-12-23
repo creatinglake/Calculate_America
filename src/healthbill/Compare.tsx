@@ -1,7 +1,7 @@
 /** The US beside one other country, a few plain measures at a time. */
 import { useState } from 'react';
 import { COUNTRIES, NATION, US, type Country } from '../data/healthcare';
-import { gap, typical, type Household, type Size } from '../model/healthBill';
+import { gap, PEOPLE, type Size } from '../model/healthBill';
 import { Band, big, Choice, SIZES, usd } from './parts';
 
 const ROWS: { key: 'life' | 'skipped' | 'surgery'; name: string; show: (n: number) => string; max: number; note?: string }[] = [
@@ -20,15 +20,15 @@ function Pair({ rows }: { rows: { name: string; share: number | null; text: stri
   ));
 }
 
-export function Compare({ home, set }: { home: Household; set: (h: Household) => void }) {
+export function Compare({ size, setSize }: { size: Size; setSize: (s: Size) => void }) {
   const [name, setName] = useState('Netherlands');
   const c = COUNTRIES.find((x) => x.name === name) as Country;
   const the = c.name === 'Netherlands' || c.name === 'United Kingdom' ? `the ${c.name}` : c.name;
-  const g = gap(c, home.size), n = home.size === 'one' ? 1 : 4, each = n === 1 ? 'per person' : 'per family of 4';
+  const g = gap(c, size), n = PEOPLE[size], each = n === 1 ? 'per person' : 'per family of 4';
   return (
     <Band title="What do we get for the money?" lead="We spend more on healthcare than any other wealthy country. Pick a country to see what they do differently.">
       <Choice label="Compare the US with" value={name} options={COUNTRIES.map((x) => [x.name, x.name] as const)} onPick={setName} />
-      <Choice<Size> label="Show the difference for" value={home.size} options={SIZES} onPick={(s) => set(typical(home.coverage, s))} />
+      <Choice<Size> label="Show the difference for" value={size} options={SIZES} onPick={setSize} />
       <div className="hb-compare" aria-live="polite">
         <div className="hb-gap" data-testid="gap">
           <h3>If we spent only as much per person as {the}, we'd spend:</h3>
@@ -36,7 +36,7 @@ export function Compare({ home, set }: { home: Household; set: (h: Household) =>
             <li><b>{usd(g.here)} less</b> {each}, every year</li>
             <li><b>{big(g.nation)} less</b> as a country, every year</li>
           </ul>
-          <p className="hb-fine">This is the gap, not a promise. Much of it comes from higher prices in the US, so we'd have to bring those down too. Further down, you can see what each new system would cost at these countries' level, and what studies expect.</p>
+          <p className="hb-fine">This is the gap, not a promise. Much of it comes from higher prices in the US, so we'd have to bring those down too. Further down, you can see what getting halfway would save.</p>
         </div>
         <p className="hb-how"><b>How {the} does it.</b> {c.how}</p>
         <div className="hb-row"><h3>Healthcare spending {each}</h3>

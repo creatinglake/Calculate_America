@@ -1,12 +1,12 @@
 /** The first screen: everything the US spends on healthcare, shared equally, and who pays it. */
 import { NATION } from '../data/healthcare';
-import { today, typical, type Size } from '../model/healthBill';
+import { equalShare, type Size } from '../model/healthBill';
 import { big, Choice, SIZES, usd } from './parts';
 
 export function YourBill({ size, setSize }: { size: Size; setSize: (s: Size) => void }) {
-  const all = typical('average', size), { total } = today(all);
+  const all = equalShare(size), { total } = all;
   const shown = [
-    ['you', 'Premiums, from people and employers', all.you],
+    ['you', 'Premiums, from people and employers', all.premiums],
     ['atCare', 'What people pay for care', all.atCare],
     ['others', 'Taxpayers and other sources', all.others],
   ] as const;
@@ -15,7 +15,7 @@ export function YourBill({ size, setSize }: { size: Size; setSize: (s: Size) => 
       <div className="hb-in">
         <div className="hb-ask">
           <h1>What does healthcare really cost?</h1>
-          <p className="hb-lead">See what we pay now, what we might pay under other systems, and how each one would affect your bottom line.</p>
+          <p className="hb-lead">See what we pay now, what we could pay under a system that covers everyone, and how it would affect your bottom line.</p>
           <p className="hb-total"><b>{big(NATION.health)}</b> is what the whole US spent on healthcare in 2025.</p>
           <Choice<Size> label="Show the cost for" value={size} options={SIZES} onPick={setSize} />
         </div>

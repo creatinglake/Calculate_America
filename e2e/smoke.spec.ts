@@ -124,56 +124,40 @@ test('unknown paths show a not-found page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
 });
 
-test('health bill shows the full cost, who pays it, and savings with a range', async ({ page }) => {
+test('health bill shows the full cost, one savings goal, and the tax next to what people pay now', async ({ page }) => {
   await page.goto('/health-bill/');
   await expect(page).toHaveTitle(/Your Health Bill/);
-  const bill = page.getByTestId('bill'), free = page.getByTestId('free');
-  await expect(page.getByText('how each one would affect your bottom line')).toBeVisible();
+  const bill = page.getByTestId('bill'), goal = page.getByTestId('goal'), example = page.getByTestId('example'), wealthy = page.getByTestId('wealthy');
   await expect(bill).toHaveText('$16,667 a year');
+  await expect(goal).toContainText('$3,400 per person');
+  await expect(example).toContainText('one person with job insurance and $75,000 in pay');
+  await expect(example).toContainText('The new tax would be 18% of income above $30,000.');
+  // One choice of size, and every label follows it.
   await page.getByRole('button', { name: 'Family of 4' }).first().click();
   await expect(bill).toHaveText('$66,668 a year');
   await expect(page.getByText('Four equal shares of all US health spending')).toBeVisible();
-  // The first screen only ever shows everyone. Kinds of insurance come later, with the options.
-  await expect(page.locator('.hb-first').getByRole('button')).toHaveText(['1 person', 'Family of 4']);
-  const today = page.getByTestId('today');
-  await expect(today).toContainText('$66,700 full cost');
-  await page.getByRole('button', { name: 'Buying their own' }).click();
-  await expect(today).toContainText('$27,400 full cost');
-  await page.getByRole('button', { name: 'With job insurance' }).click();
-  await expect(today).toContainText('$31,700 full cost');
-  await expect(bill).toHaveText('$66,668 a year');
-  // The tax skips the first $30,000 each, covers investments, and always sits next to what people pay now.
-  const rate = page.getByTestId('rate'), pay = page.getByTestId('payfor'), wealthy = page.getByTestId('wealthy');
-  const skip = page.getByRole('slider', { name: /keeps free/ });
-  await expect(page.getByText('18.5% of our whole economy')).toBeVisible();
-  await expect(rate).toContainText('11% of income above $30,000');
-  await expect(pay.getByRole('row', { name: /^\$150,000/ })).toContainText('21%$31,7007%$10,300');
-  await expect(pay.getByRole('row', { name: /^\$600,000/ })).toContainText('5%$31,70010%$61,700');
-  // Taxes on the wealthy come as one choice, with the short version always in view.
+  await expect(goal).toContainText('$13,700 per family of 4');
+  await expect(goal).toContainText('$1.2 trillion as a country');
+  await expect(goal).toContainText('And everyone would be covered.');
+  await expect(goal).toContainText('Halfway is a goal, not a prediction.');
+  await expect(page.locator('main')).not.toContainText('per person, every year');
+  for (const gone of ['Buying their own', 'On Medicare', 'Uninsured', 'Use your own numbers']) await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
+  // The new tax always sits next to what the example household pays now.
+  await expect(example).toContainText('a family of 4 with job insurance and $150,000 in pay');
+  await expect(example).toContainText('$31,700');
+  await expect(example).toContainText('$16,600');
   await expect(wealthy).toContainText('a 1% yearly tax on fortunes over $50 million');
-  await expect(wealthy).toContainText('about $270 billion a year, and lower the new tax for everyone from 14% to 11%');
+  await expect(wealthy).toContainText('about $270 billion a year, and lower the new tax for everyone from 22% to 18%');
   await page.getByText("What's in this?").click();
   await expect(wealthy.getByRole('listitem')).toHaveCount(5);
   await page.getByRole('button', { name: 'A lot', exact: true }).click();
-  await expect(wealthy).toContainText('about $530 billion a year, and lower the new tax for everyone from 14% to 9%');
+  await expect(example).toContainText('$14,200');
   await page.getByRole('button', { name: 'Nothing extra' }).click();
-  await expect(rate).toContainText('14% of income above $30,000');
+  await expect(example).toContainText('$19,400');
   await expect(wealthy).not.toContainText('billion');
-  await page.getByRole('button', { name: 'Some', exact: true }).click();
-  await skip.fill('50000');
-  await expect(rate).toContainText('15% of income above $50,000');
-  await expect(free).toContainText('there\'s no new tax to pay');
-  await expect(free).toContainText('$3.1 trillion a year, about $2.6 trillion less than today');
-  await expect(page.getByTestId('plans')).toContainText('Based on what the Netherlands and Switzerland spend.');
-  await page.getByRole('button', { name: /^University of Massachusetts/ }).click();
-  await expect(page.getByTestId('plans')).toContainText('a choice of private or public plans');
-  await page.getByRole('button', { name: /^The middle of all/ }).click();
-  await expect(rate).toContainText('33% of income above $50,000');
+  await page.getByRole('slider', { name: /keeps free/ }).fill('100000');
   await expect(page.getByText("That's a high rate")).toBeVisible();
-  await page.getByRole('button', { name: /Skip the first part/ }).click();
-  await expect(rate).toContainText('16% of all income');
-  await page.getByRole('button', { name: /^Urban Institute, broad plan/ }).click();
-  await expect(free).toContainText('$6.9 trillion a year, about $1.2 trillion more than today');
+  await expect(page.getByRole('heading', { name: 'How we pulled away from other countries' })).toBeVisible();
   await expect(page.getByText('$5.7 trillion is what the whole US spent')).toBeVisible();
   const gap = page.getByTestId('gap');
   await expect(gap).toContainText('$25,356 less per family of 4');
