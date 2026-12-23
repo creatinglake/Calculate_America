@@ -23,6 +23,7 @@ describe('health bill', () => {
     const h = halfway('family');
     expect(h.saved).toBeCloseTo(average / 2, 6);
     expect(h.now - h.after).toBeCloseTo(h.saved, 6);
+    expect(halfway('family', ['Canada', 'United Kingdom']).saved).toBeCloseTo((4 * (14775 - (7301 + 6747) / 2)) / 2, 6);
     expect(halfway('one').saved * 4).toBeCloseTo(h.saved, 6);
     // The same share of spending per person and for the country, though the years differ slightly.
     expect(Math.abs(h.saved / h.now - SAVED)).toBeLessThan(0.001);

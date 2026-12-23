@@ -130,8 +130,8 @@ test('health bill shows the full cost, one savings goal, and the tax next to wha
   const bill = page.getByTestId('bill'), goal = page.getByTestId('goal'), example = page.getByTestId('example'), wealthy = page.getByTestId('wealthy');
   await expect(bill).toHaveText('$16,667 a year');
   await expect(goal).toContainText('$3,400 per person');
-  await expect(example).toContainText('one person with job insurance and $75,000 in pay');
-  await expect(example).toContainText('The new tax would be 18% of income above $30,000.');
+  await expect(example).toContainText('One person with job insurance, $75,000 pay');
+  await expect(example).toContainText('18%new tax on income above $30,000');
   // One choice of size, and every label follows it.
   await page.getByRole('button', { name: 'Family of 4' }).first().click();
   await expect(bill).toHaveText('$66,668 a year');
@@ -143,11 +143,20 @@ test('health bill shows the full cost, one savings goal, and the tax next to wha
   await expect(page.locator('main')).not.toContainText('per person, every year');
   for (const gone of ['Buying their own', 'On Medicare', 'Uninsured', 'Use your own numbers']) await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
   // The new tax always sits next to what the example household pays now.
-  await expect(example).toContainText('a family of 4 with job insurance and $150,000 in pay');
+  await expect(example).toContainText('Family of 4 with job insurance, $150,000 pay');
   await expect(example).toContainText('$31,700');
   await expect(example).toContainText('$16,600');
+  await expect(example).toContainText('$15,100 less a year');
+  // Each way to do it shows what it could save, a person or a family at a time and nationwide.
+  const option = page.getByTestId('option');
+  await expect(option).toHaveCount(4);
+  await expect(option.nth(0)).toContainText('Save $15,500 a yearper family of 4, and $1.3 trillion for the whole country');
+  await expect(option.nth(1)).toContainText('Save $13,700 a yearper family of 4, and $1.2 trillion for the whole country');
+  await expect(option.nth(2)).toContainText('Save $11,200 a yearper family of 4, and $950 billion for the whole country');
+  await expect(option.nth(3)).toContainText('About $0 saved');
+  await expect(page.getByText('Covers everyone, with or without a job')).toHaveCount(3);
   await expect(wealthy).toContainText('a 1% yearly tax on fortunes over $50 million');
-  await expect(wealthy).toContainText('about $270 billion a year, and lower the new tax for everyone from 22% to 18%');
+  await expect(wealthy).toContainText('about $270 billion a year. It saves this family $2,800 a year compared with nothing extra.');
   await page.getByText("What's in this?").click();
   await expect(wealthy.getByRole('listitem')).toHaveCount(5);
   await page.getByRole('button', { name: 'A lot', exact: true }).click();
@@ -155,8 +164,11 @@ test('health bill shows the full cost, one savings goal, and the tax next to wha
   await page.getByRole('button', { name: 'Nothing extra' }).click();
   await expect(example).toContainText('$19,400');
   await expect(wealthy).not.toContainText('billion');
-  await page.getByRole('slider', { name: /keeps free/ }).fill('100000');
-  await expect(page.getByText("That's a high rate")).toBeVisible();
+  // The result stays on screen while the slider is in use.
+  const slider = page.getByRole('slider', { name: /keeps free/ });
+  await slider.fill('70000');
+  await expect(slider).toBeInViewport();
+  await expect(example.getByText('38%')).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'How we pulled away from other countries' })).toBeVisible();
   await expect(page.getByText('$5.7 trillion is what the whole US spent')).toBeVisible();
   const gap = page.getByTestId('gap');

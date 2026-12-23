@@ -28,10 +28,10 @@ export function gap(country: Pick<Country, 'spend'>, size: Size) {
   return { here: each * PEOPLE[size], nation: each * PEOPLE_2024, us: US.spend * PEOPLE_2024, them: country.spend * PEOPLE_2024 };
 }
 
-/** The goal: close half the gap with the average of the six countries. */
-const AVERAGE_COUNTRY = { spend: COUNTRIES.reduce((t, c) => t + c.spend, 0) / COUNTRIES.length };
-export function halfway(size: Size) {
-  const g = gap(AVERAGE_COUNTRY, size), saved = g.here / 2, now = equalShare(size).total;
+/** The goal: close half the gap with the average of the six countries, or of just the ones named. */
+export function halfway(size: Size, names: readonly string[] = COUNTRIES.map((c) => c.name)) {
+  const models = COUNTRIES.filter((c) => names.includes(c.name));
+  const g = gap({ spend: models.reduce((t, c) => t + c.spend, 0) / models.length }, size), saved = g.here / 2, now = equalShare(size).total;
   return { now, saved, after: now - saved, nation: g.nation / 2 };
 }
 /** The goal as a share of all US health spending. */

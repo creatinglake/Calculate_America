@@ -99,6 +99,7 @@ export const HEALTH_SOURCES = [
   ['Federal help for health insurance, 2026 to 2036', 'Congressional Budget Office', 'https://www.cbo.gov/publication/62539'],
   ['Medicare for All savings, 2026, not yet reviewed by other experts', 'Yale School of Public Health', 'https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/'],
   ['Smaller fixes, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
+  ['How copays change the care people get', 'RAND Health Insurance Experiment', 'https://www.rand.org/pubs/research_briefs/RB9174.html'],
   ['People without insurance, 2025', 'Census Bureau', 'https://www.census.gov/library/publications/2026/demo/p60-291.html'],
   ['Size of the economy per person, 1970 to 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A939RX0Q048SBEA'],
   ['US health spending, 1960 to 2025', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet'],

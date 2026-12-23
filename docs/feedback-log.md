@@ -5,6 +5,9 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-23: healthcare draft 3, much simpler
 
+- Each of the four ways shows its savings a person or family and for the country, on the same bar scale, halfway to the countries it's modeled on. A gold label says it covers everyone, with or without a job.
+- Copays: Adam favors small ones, to discourage visits people don't need. The card says so, and says they can also make people skip care they need.
+- The tax rate and what the example household pays stay on screen while the slider moves. No "from X% to Y%" sentence, since both numbers moved. The wealthy choice shows dollars saved instead.
 - Only two sizes, 1 person or a family of 4. The kinds of insurance, "use your own numbers", the list of scenarios and the sections on the studies are gone.
 - One savings figure: get halfway to what the six other countries spend, called a goal and not a prediction. The page names only the 2026 Yale study as close support. One sentence above the sources gives the range of other US studies.
 - The history section is now "How we pulled away from other countries", because it shows that the gap grew, not why.
