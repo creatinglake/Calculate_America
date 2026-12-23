@@ -16,8 +16,10 @@ input[type='range'] { accent-color: var(--panel-accent); width: 100%; }
 .mark { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; }
 .mark svg { width: 20px; height: 20px; fill: var(--accent-text); }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text a { color: inherit; text-decoration: none; }
+.brand-text a:hover { text-decoration: underline; }
 .brand-tool { font-weight: 700; font-size: 1.06rem; letter-spacing: -0.01em; }
-.brand-org { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+.brand-text .brand-org { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; padding: 0.2rem 0; }
 .site nav { margin-left: auto; }
 .site nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.15rem; }
 .site nav a { display: block; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.45rem 0.7rem; border-radius: 8px; }

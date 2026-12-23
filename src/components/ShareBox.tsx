@@ -3,10 +3,11 @@
  * The person's own number is left out unless they choose to add it.
  */
 import { useState } from 'react';
+import { ORIGIN, TOOL_PATH } from '../site';
 import { money } from '../ui/format';
 
-/** Where shared links point. Change this if the site moves. */
-export const SITE_URL = 'https://fairshare.calculateamerica.com/';
+/** Where shared links point. */
+export const SITE_URL = `${ORIGIN}${TOOL_PATH}`;
 
 export function shareText(phrase: string, yearly: number | null, couple = false): string {
   if (yearly === null || Math.round(yearly / 100) === 0) return `What would you make if America divided its income ${phrase}?`;

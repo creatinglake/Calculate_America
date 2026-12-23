@@ -1,5 +1,5 @@
 /**
- * / : the calculator. Your income, your years of work, and a way of dividing
+ * /your-share : the calculator. Your income, your years of work, and a way of dividing
  * the country's income; the result is what that would have meant for you.
  */
 import { useEffect, useId, useMemo, useState } from 'react';

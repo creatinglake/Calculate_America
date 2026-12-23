@@ -1,5 +1,5 @@
 import { ROUTES, matchRoute, type RoutePath } from './routes';
-import type { JSX } from 'react';
+import { useEffect, type JSX } from 'react';
 import { Link, useLocation, useScrollTopOnNavigate } from './app/router';
 import { useTheme } from './app/theme';
 import { Explore } from './pages/Explore';
@@ -10,14 +10,15 @@ import { Sources } from './pages/Sources';
 import { About } from './pages/About';
 import { Story } from './pages/Story';
 import { Calculator } from './pages/Calculator';
+import { Home } from './pages/Home';
 import { Tradeoffs } from './pages/Tradeoffs';
 import { Methods } from './pages/Methods';
 
 // The more detailed pages stay reachable from the footer.
-const NAV = ['/', '/methods/', '/about/'] as const;
+const NAV = ['/your-share/', '/methods/', '/about/'] as const;
 
 const PAGES: Record<RoutePath, () => JSX.Element> = {
-  '/': Calculator, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
+  '/': Home, '/your-share/': Calculator, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
   '/tradeoffs/': Tradeoffs, '/methods/': Methods, '/sources/': Sources, '/about/': About,
 };
 
@@ -27,20 +28,29 @@ export function App() {
   const [theme, toggleTheme] = useTheme();
   const route = ROUTES.find((r) => r.path === matchRoute(path));
   const Page = route ? PAGES[route.path] : null;
+  const home = route?.path === '/';
+
+  // Each page's file already says this; it changes here when moving between them.
+  useEffect(() => {
+    document.title = home ? 'Calculate America' : 'Your Share · Calculate America';
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', home ? '/calculate-america.svg' : '/favicon.svg');
+  }, [home]);
+
+  if (home) return <Home />;
 
   return (
     <>
       <header className="site">
         <div className="site-inner">
-          <Link href="/" className="brand">
-            <span className="mark" aria-hidden>
-              <svg viewBox="0 0 20 20"><path d="M9 3a8 8 0 1 0 8 8H9z" /><path d="M11.5 1a7.5 7.5 0 0 1 7.5 7.5h-7.5z" /></svg>
-            </span>
+          <div className="brand">
+            <Link href="/your-share/" className="mark" aria-label="Your Share">
+              <svg aria-hidden viewBox="0 0 20 20"><path d="M9 3a8 8 0 1 0 8 8H9z" /><path d="M11.5 1a7.5 7.5 0 0 1 7.5 7.5h-7.5z" /></svg>
+            </Link>
             <span className="brand-text">
-              <span className="brand-tool">Your Share</span>
-              <span className="brand-org">Calculate America</span>
+              <Link href="/your-share/" className="brand-tool">Your Share</Link>
+              <Link href="/" className="brand-org">Calculate America</Link>
             </span>
-          </Link>
+          </div>
           <nav aria-label="Main">
             <ul>
               {NAV.map((p) => {
@@ -70,7 +80,7 @@ export function App() {
       </main>
       <footer className="site-foot">
         <p>
-          Your Share is a Calculate America tool. Data: World Inequality Database (Piketty, Saez and Zucman); Auten and
+          Your Share is a <Link href="/">Calculate America</Link> tool. Data: World Inequality Database (Piketty, Saez and Zucman); Auten and
           Splinter; Federal Reserve; BEA; BLS; IRS. See <Link href="/sources/">Sources</Link> and{' '}
           <Link href="/methods/">Methods</Link>.
         </p>

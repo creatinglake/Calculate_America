@@ -8,7 +8,8 @@ Calculate America is a platform of interactive tools that help people explore ec
 
 | Path | Page |
 |---|---|
-| `/` | Calculator: income, years worked, a division of income, your result |
+| `/` | Calculate America home page (always light, styles in `src/home.css`) |
+| `/your-share/` | Calculator: income, years worked, a division of income, your result |
 | `/story/` | Story: a short explainer |
 | `/explore/` | Detailed calculator: your income under another year, country, custom split |
 | `/top/` | The top, up close: zoom grid, parade |

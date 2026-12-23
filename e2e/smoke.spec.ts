@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { ROUTES } from '../src/routes.ts';
 
 const HEADINGS: Record<string, string> = {
-  '/': 'What would you make if America divided its income differently?',
+  '/': 'See for yourself how America adds up',
+  '/your-share/': 'What would you make if America divided its income differently?',
   '/story/': 'How America divides its income, and what your share would be if it were divided differently',
   '/explore/': 'Same size economy, divided another way',
   '/top/': 'Ten times smaller, again and again',
@@ -23,7 +24,7 @@ for (const { path, title } of ROUTES) {
 }
 
 test('simple calculator answers income, years and division', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/your-share/');
   await page.getByLabel('Income per year, before taxes').fill('40,000');
   await expect(page.getByText(/instead of \$40,000/)).toBeVisible();
   await page.getByLabel('Income slider').fill('0');
@@ -61,8 +62,26 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Your result: Your division' })).toBeVisible();
 });
 
-test('a shared link opens on its division', async ({ page }) => {
+test('the home page leads to Your Share and back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('Calculate America');
+  await page.getByRole('button', { name: '1963' }).click();
+  await expect(page.getByRole('img', { name: /Share of income in 1963:.*Top 20% 51%/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Try Your Share' }).first().click();
+  await expect(page).toHaveURL(/\/your-share\/$/);
+  await expect(page).toHaveTitle('Your Share · Calculate America');
+  await page.getByRole('link', { name: 'Calculate America' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('See for yourself how America adds up');
+});
+
+test('an old shared link still opens on its division', async ({ page }) => {
   await page.goto('/?split=SE');
+  await expect(page).toHaveURL(/\/your-share\/\?split=SE$/);
+  await expect(page.getByRole('radio', { name: /Sweden today/ })).toBeChecked();
+});
+
+test('a shared link opens on its division', async ({ page }) => {
+  await page.goto('/your-share/?split=SE');
   await expect(page.getByRole('radio', { name: /Sweden today/ })).toBeChecked();
 });
 

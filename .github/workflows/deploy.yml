@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
-# Deploys fairshare.calculateamerica.com on every push to main (launched
-# 2026-10-21), and can be run by hand.
+# Deploys the site on every push to main, and can be run by hand. The address
+# is set in src/site.ts.
 on:
   push:
     branches: [main]
