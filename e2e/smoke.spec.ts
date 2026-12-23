@@ -87,6 +87,14 @@ test('the home page leads to Your Health Bill, and the two tools link to each ot
   await expect(page).toHaveURL(/\/your-health-bill\/$/);
 });
 
+test('Your Health Bill can be shared', async ({ page }) => {
+  await page.goto('/your-health-bill/');
+  const share = page.locator('#share'), at = encodeURIComponent('https://calculateamerica.com/your-health-bill/');
+  await expect(share).toContainText('about $16,700 per person');
+  await expect(share.getByRole('button', { name: 'Copy link' })).toBeVisible();
+  for (const name of ['Facebook', 'X', 'Bluesky', 'LinkedIn', 'WhatsApp']) expect(decodeURIComponent((await share.getByRole('link', { name, exact: true }).getAttribute('href'))!)).toContain(decodeURIComponent(at));
+});
+
 test('each tool has its own link preview', async ({ request }) => {
   for (const [path, title, image] of [['/', 'See for yourself how America adds up', 'share-home'], ['/your-share/', 'Your Share: what would you make?', 'share-your-share'], ['/your-health-bill/', 'Your Health Bill: what would you pay?', 'share-health']] as const) {
     const html = await (await request.get(path)).text();

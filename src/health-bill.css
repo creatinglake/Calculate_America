@@ -76,6 +76,9 @@
 
   .hb-steps{display:grid;gap:22px 28px;counter-reset:s}.hb-steps li{counter-increment:s;border-top:3px solid var(--gold);padding-top:14px}.hb-steps h3::before{content:counter(s) ". "}.hb-steps p{font-size:17px;color:#d3e6e0;margin-top:6px}
 
+  .hb-share{background:#fff;border-radius:14px;padding:16px 20px}.share-row{margin:0;gap:10px}
+  .share-row>*{min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid #9fbdb4;background:#fff;color:var(--ink);font:700 16px "Nunito Sans",sans-serif;text-decoration:none}.share-row>:hover{border-color:var(--main)}
+  .share-row .btn-primary{background:var(--main);border-color:var(--main);color:#fff}.hb-band .fine{color:var(--soft);font-size:16px}.hb-band .fine:empty{display:none}
   .hb-sources{display:grid;gap:12px 32px;font-size:16px}.hb-sources span{display:block;color:var(--soft);font-size:14.5px}
   @media(max-width:479px){.hb-cover{font-size:14.5px;padding:5px 12px}.hb-read button{margin-left:0}.hb-pair{grid-template-columns:104px 1fr 84px;gap:8px;font-size:15px}}
   @media(min-width:640px){.hb-gap ul{grid-template-columns:1fr 1fr}.hb-facts,.hb-steps,.hb-sources{grid-template-columns:1fr 1fr}}

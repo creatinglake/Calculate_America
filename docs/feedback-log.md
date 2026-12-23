@@ -6,6 +6,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 ## 2026-12-23: Your Health Bill goes live
 
 - Adam asked to put it on the site at /your-health-bill/, add it to the navigation, and show it as available on the home page.
+- Your Health Bill has the same share buttons as Your Share, near the end of the page.
 - Each tool has its own link preview: title, short text and picture (`scripts/route-pages.ts`).
 - The home page credits James as methods advisor for Your Share, since the credit was about that tool.
 
