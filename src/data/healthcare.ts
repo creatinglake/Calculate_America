@@ -23,6 +23,20 @@ export const FIRST_PAY = [0, 0.0739, 0.142, 0.2056, 0.2652, 0.321, 0.373, 0.421,
  */
 export const INVESTMENTS_LEFT = [1, 0.9535, 0.9138, 0.8815, 0.852, 0.8243, 0.7999, 0.7772, 0.7568, 0.7364, 0.716, 0.6984, 0.6876, 0.6769, 0.6661, 0.6553, 0.6446, 0.6338, 0.623, 0.6122, 0.6015] as const;
 
+/** Investment income on 2023 tax returns, in billions (IRS), and what happens when it's taxed more. */
+export const INVESTORS = {
+  /** Net gains from selling investments, out of NATION.investments. The rest is interest and dividends. */
+  gains: 946,
+  /** The extra tax starts above this much investment income a year. */
+  line: 250000,
+  /** Income above that line, worked out from the average in each IRS income group, so on the low side: gains, then interest and dividends. */
+  topGains: 522, topOther: 258,
+  /** Today's top federal rate on long-term gains and most dividends. */
+  topRate: 0.238,
+  /** The total rate on gains that brings in the most money, before people sell too much less: the middle of 38% to 47% (Agersnap and Zidar, 2021). */
+  peak: 0.425,
+} as const;
+
 /** Average costs for one person or household, a year. */
 export const AVERAGE = {
   /** Everyone in the US, 2025 (CMS). */
@@ -104,6 +118,8 @@ export const HEALTH_SOURCES = [
   ['Total wages and prices, 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A4102C1A027NBEA'],
   ['How pay is spread among workers, 2023', 'Social Security Administration', 'https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2023'],
   ['Investment income by income group, 2023', 'IRS, Table 1.4', 'https://www.irs.gov/pub/irs-soi/23in14ar.xls'],
+  ['How selling changes with the tax rate, 2021', 'Agersnap and Zidar, American Economic Review: Insights', 'https://www.aeaweb.org/doi/10.1257/aeri.20200535'],
+  ['Ways to pay for Medicare for All', 'Office of Senator Bernie Sanders', 'https://www.sanders.senate.gov/download/options-to-finance-medicare-for-all'],
   ['Number of adults, 2025', 'Census Bureau', 'https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html'],
   ['Number of people on Medicaid, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights'],
   ['Smaller fixes, and covering everyone with private or public plans, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],

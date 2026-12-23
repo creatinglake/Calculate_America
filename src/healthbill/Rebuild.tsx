@@ -1,6 +1,6 @@
 /** Four ways to rebuild the system: the full cost, who pays, and what this household would save. */
 import { useState, type ReactNode } from 'react';
-import { changeFor, direct, nation, payCharge, planPremium, savings, today, typical, withPay, type Coverage, type Household, type Scenario, type System } from '../model/healthBill';
+import { changeFor, direct, nation, payCharge, planPremium, savings, today, typical, withPay, type Coverage, type Household, type Scenario, type System, type Tax } from '../model/healthBill';
 import { AVERAGE, NATION, STUDIES } from '../data/healthcare';
 import { PayFor } from './PayFor';
 import { about, Band, big, BillBar, BillKey, Money, Who } from './parts';
@@ -47,12 +47,12 @@ const SCENARIOS: readonly (readonly [Scenario, string, string])[] = [
 const nationChange = (bn: number) => (Math.abs(bn) < 5 ? 'no change' : `${big(Math.abs(bn))} ${bn < 0 ? 'less' : 'more'}`);
 
 export function Rebuild({ home, set }: { home: Household; set: (h: Household) => void }) {
-  const [skip, setSkip] = useState(30000), [invest, setInvest] = useState(true), [scenario, setScenario] = useState<Scenario>('match');
-  const match = scenario === 'match';
+  const [tax, setTax] = useState<Tax>({ skip: 30000, invest: true, extra: 0.1 }), [scenario, setScenario] = useState<Scenario>('match');
+  const match = scenario === 'match', { skip, invest } = tax;
   const now = today(home), nowDirect = direct(now), average = home.coverage === 'average';
-  const bills = OPTIONS.map((o) => ({ ...o, ...savings(o.id, home, scenario, skip, invest) }));
+  const bills = OPTIONS.map((o) => ({ ...o, ...savings(o.id, home, scenario, tax) }));
   const max = Math.max(now.total, ...bills.map((b) => Math.max(b.bill.total, direct(b.bill) + b.bill.others)));
-  const studies = changeFor('free', 'studies'), charge = (s: System) => { const c = changeFor(s, scenario); return payCharge(s, c.mid, skip, c.shared, invest); };
+  const studies = changeFor('free', 'studies'), charge = (s: System) => { const c = changeFor(s, scenario); return payCharge(s, c.mid, tax, c.shared); };
   const rate = (s: System) => `${(charge(s) * 100).toFixed(0)}%`, plans = changeFor('plans', scenario);
   const of = `${skip ? '' : 'all '}${invest ? 'income' : 'pay'}${skip ? ` above ${about(skip)}` : ''}`;
   const ofPay = (n: number) => (average || !home.pay ? '' : `, or ${Math.round((n / (home.pay + home.invest)) * 100)}% of ${home.invest ? 'income' : 'pay'}`);
@@ -91,7 +91,7 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
           ? 'Reaching other countries\' level would mean paying hospitals, drug companies and many doctors less, and it would likely take years.'
           : 'Studies look at changing how the US pays for care. They disagree mostly about how much we\'d pay doctors, hospitals and drug companies, and how much more care people would use.'}</p>
       </div>
-      <PayFor size={home.size} scenario={scenario} skip={skip} setSkip={setSkip} invest={invest} setInvest={setInvest} />
+      <PayFor size={home.size} scenario={scenario} tax={tax} setTax={setTax} />
       <BillKey />
       <div className="hb-now" data-testid="today"><div className="hb-top"><h3>Today</h3><p className="hb-cost">{about(now.total)}<small> full cost</small></p></div><BillBar bill={now} max={max} /><p>{you} pay <b>{about(nowDirect)}</b> of it directly{ofPay(nowDirect)}.</p><p>The whole country spends <b>{big(NATION.health)}</b> a year.</p>
         {home.coverage !== 'average' && <p className="hb-note">This counts only this household's own coverage and care, so it's not the same as an equal share of all US spending. {NOTE[home.coverage]}</p>}</div>
@@ -127,7 +127,7 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
         <p>When costs come down to what other countries spend, we take the same dollar gaps shown in the country comparison and use the middle of them. We assume the savings are shared evenly by families, employers and taxpayers.</p>
         <p>Studies of Medicare for All found that total spending could change by anything from {Math.round(-studies.low * 100)}% less to {Math.round(studies.high * 100)}% more. We apply each study's percentage to 2025 spending. The middle scenario is halfway between the lowest and the highest. For the private plan option, we use two Urban Institute plans that cover everyone, which lowered spending by less than 1%. In those, many people keep insurance through a job. For fixing what we have, we always use the Urban Institute's range for smaller changes, from no increase to 1.1% more.</p>
         <p>For Medicare for All with no copays, that takes a tax of {rate('free')} on {of}. With small copays it's {rate('copays')}. We assume small copays are a third of what people pay for care now. For private plans, we assume you pay half of today's costs for care, a premium of about {about(planPremium(plans.mid, plans.shared))} for each adult not on Medicare or Medicaid, and a tax of {rate('plans')}. Countries that do this help people with lower incomes pay the premium. We leave that help out.</p>
-        <p>In the first option, a lower yearly limit moves some costs from care into premiums, so the average bill only falls if prices fall across the board. The studies we used didn't test limits that broad. We treat the new tax the way premiums work now, before income tax. Taxes that already pay for healthcare don't change. A family of 4 counts as two adults who earn the same amount. Investment income means interest, dividends and profits from selling investments, about $1.76 trillion on 2023 tax returns. We didn't raise it to 2025, because those profits swing a lot from year to year. People might also sell less if the tax were higher, which would raise less money. We leave out business owners' profits. Taxing those too would lower the rate. This is a rough guide, not a forecast.</p>
+        <p>In the first option, a lower yearly limit moves some costs from care into premiums, so the average bill only falls if prices fall across the board. The studies we used didn't test limits that broad. We treat the new tax the way premiums work now, before income tax. Taxes that already pay for healthcare don't change. A family of 4 counts as two adults who earn the same amount. Investment income means interest, dividends and profits from selling investments, about $1.76 trillion on 2023 tax returns. We didn't raise it to 2025, because those profits swing a lot from year to year. When the tax on those profits goes up, people sell less, so it raises less money and brings in less of today's tax. We count both, using research that puts the most money at a total rate of about 38% to 47%. We use the middle. Taxing profits that are never taxed today, such as those on investments passed on at death, would raise more. We don't count that. We leave out business owners' profits. Taxing those too would lower the rate. This is a rough guide, not a forecast.</p>
       </details>
     </Band>
   );

@@ -9,7 +9,7 @@
  * income if you choose, on every dollar or only above the first part each person earns. Taxes that already pay
  * for healthcare keep doing so.
  */
-import { AVERAGE, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, INVESTMENTS_LEFT, NATION, PEOPLE_2024, PLANS_RANGE, STUDIES, US, type Country } from '../data/healthcare';
+import { AVERAGE, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, INVESTMENTS_LEFT, INVESTORS, NATION, PEOPLE_2024, PLANS_RANGE, STUDIES, US, type Country } from '../data/healthcare';
 
 export const COVERAGE = ['average', 'job', 'own', 'medicare', 'medicaid', 'none'] as const;
 export type Coverage = (typeof COVERAGE)[number];
@@ -104,16 +104,44 @@ function raised(system: System, change: number, shared: boolean): number {
   return system === 'plans' ? all / 2 : all;
 }
 
+/** How the new tax works: income each person keeps free of it, whether it covers investments, and any extra rate on large investment income. */
+export interface Tax { skip: number; invest: boolean; extra: number }
+export const PAY_ONLY: Tax = { skip: 0, invest: false, extra: 0 };
+
+/**
+ * New money from taxing `base` billions of gains `rate` more. People sell less as the
+ * total rate goes up, which also loses some of the tax they pay today.
+ */
+function fromGains(base: number, rate: number): number {
+  return base * ((INVESTORS.topRate + rate) * Math.exp(-rate / INVESTORS.peak) - INVESTORS.topRate);
+}
+
+/** What the new tax brings in at a given rate, in billions. */
+export function brings(rate: number, { skip, invest, extra }: Tax): number {
+  const i = skip / 5000, pay = NATION.wages * (1 - FIRST_PAY[i]!) * rate;
+  if (!invest) return pay;
+  const left = INVESTMENTS_LEFT[i]!, { gains, topGains, topOther } = INVESTORS;
+  return pay + (NATION.investments - gains) * left * rate + topOther * extra
+    + fromGains(gains * left - topGains, rate) + fromGains(topGains, rate + extra);
+}
+
 /** The tax rate on income above the first `skip` dollars each person earns. `skip` goes from 0 to 100,000 in steps of 5,000. */
-export function payCharge(system: System, change: number, skip = 0, shared = false, invest = true): number {
-  const i = skip / 5000;
-  return raised(system, change, shared) / (NATION.wages * (1 - FIRST_PAY[i]!) + (invest ? NATION.investments * INVESTMENTS_LEFT[i]! : 0));
+export function payCharge(system: System, change: number, tax: Tax = PAY_ONLY, shared = false): number {
+  const need = raised(system, change, shared);
+  let low = 0, high = 4;
+  for (let n = 0; n < 50; n++) { const mid = (low + high) / 2; if (brings(mid, tax) < need) low = mid; else high = mid; }
+  return high;
+}
+
+/** What one household owes: the tax on everything above what it skips, plus any extra on large investment income. */
+export function owed(rate: number, pay: number, invested: number, adults: number, { skip, invest, extra }: Tax): number {
+  return Math.max(0, pay + (invest ? invested : 0) - skip * adults) * rate + (invest ? Math.max(0, invested - INVESTORS.line) * extra : 0);
 }
 
 /** The other half under "everyone gets a private plan": the same premium for every adult not on Medicare or Medicaid. */
 export const planPremium = (change: number, shared = false) => raised('plans', change, shared) / NATION.otherAdults;
 
-export function under(system: System, h: Household, change: number, skip = 0, shared = false, invest = true): Bill {
+export function under(system: System, h: Household, change: number, tax: Tax = PAY_ONLY, shared = false): Bill {
   const now = today(h), publicPlan = h.coverage === 'medicare' || h.coverage === 'medicaid';
   if (system === 'fix') {
     if (publicPlan || h.coverage === 'none') return now;
@@ -123,7 +151,7 @@ export function under(system: System, h: Household, change: number, skip = 0, sh
   }
   const total = now.total * (1 + change) * (h.coverage === 'none' ? NEWLY_COVERED : 1), fall = shared ? 1 + change : 1;
   let premium = 0, atCare = now.atCare * KEPT[system] * fall;
-  let levy = Math.max(0, h.pay + (invest ? h.invest : 0) - skip * ADULTS[h.size]) * payCharge(system, change, skip, shared, invest);
+  let levy = owed(payCharge(system, change, tax, shared), h.pay, h.invest, ADULTS[h.size], tax);
   if (h.coverage === 'average') {
     // The average person pays the average share, wherever the line is drawn.
     const people = h.size === 'one' ? 1 : 4;
@@ -152,9 +180,9 @@ export function gap(country: Country, size: Size) {
  * What would be saved a year: the middle of the range, with the best and worst ends.
  * For everyone in the US that's the full cost. For a household it's what it and its employer pay.
  */
-export function savings(system: System, h: Household, scenario: Scenario, skip = 0, invest = true) {
+export function savings(system: System, h: Household, scenario: Scenario, tax: Tax = PAY_ONLY) {
   const r = changeFor(system, scenario), cost = h.coverage === 'average' ? (b: Bill) => b.total : direct;
-  const at = (change: number) => under(system, h, change, skip, r.shared, invest);
+  const at = (change: number) => under(system, h, change, tax, r.shared);
   const saved = (change: number) => cost(today(h)) - cost(at(change));
   return { bill: at(r.mid), saved: saved(r.mid), best: saved(r.low), worst: saved(r.high) };
 }
