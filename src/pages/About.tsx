@@ -21,7 +21,7 @@ export function About() {
         </section>
         <section className="card">
           <h2 className="card-title">Credits</h2>
-          <p className="sub">Built by Adam Lake.</p>
+          <p className="sub">Built by Adam Lake. Methods advisor: James Green-Armytage.</p>
           <p className="sub">
             Data from the World Inequality Database and the distributional national accounts of Thomas Piketty, Emmanuel
             Saez and Gabriel Zucman; alternative estimates by Gerald Auten and David Splinter; the Federal Reserve's
