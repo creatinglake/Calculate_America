@@ -3,6 +3,7 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- Home page: good overall but too much like a plain app site. Wants it more personal and warm, dislikes the vivid purple, and wants a Calculate America icon that differs from Your Share's pie. Unsure about a flag calculator. Second version: kitchen table drawing, red, blue and wheat.
 - Wants a Calculate America home page in light mode: purpose, a big "Try Your Share" button, Your Share in the navigation, and a note that healthcare economics is next. First proposal: `docs/mockups/home.html`.
 - Trade-offs page goes on the site. No notes on any page about James or Adam reviewing things, and don't mention James on the site. The empty "The case" page is gone too.
 - Remove the "income and wealth over time" chart; the summary ends the page.
