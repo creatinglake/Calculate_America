@@ -53,8 +53,6 @@ export function Tradeoffs() {
     <>
       {intro}
       <div className="stack essay-stack">
-        <p className="note" role="note"><strong>Draft.</strong> Not yet reviewed by Adam Lake or James Green-Armytage.</p>
-
         <Part title="The short answer">
           <ul>
             <li>There is a real cost. Taxing income and moving it around changes what people do, and some income is lost along the way.</li>
@@ -173,7 +171,7 @@ export function Tradeoffs() {
           <p>Possibly, up to a point. This is the most disputed part.</p>
           <ul>
             <li><A to="https://www.imf.org/external/pubs/ft/sdn/2014/sdn1402.pdf">IMF economists</A> compared many countries and found that lower inequality went with faster, longer-lasting growth, and that redistribution didn't seem to hurt growth except in extreme cases.</li>
-            <li>An <A to="https://www.oecd.org/social-issues-migration-health/trends-in-income-inequality-and-its-impact-on-economic-growth_5jxrjncwxv6j-en">OECD study</A> found that inequality slowed growth, mainly because poorer families could invest less in their children's education.</li>
+            <li>An <A to="https://www.oecd.org/social-issues-migration-health/trends-in-income-inequality-and-its-impact-on-economic-growth_5jxrjncwxv6j-en">OECD study</A> found that inequality slowed growth, partly because children from poorer families got less education. What mattered was the gap between low earners and everyone else. It found no evidence that the top pulling away hurt growth.</li>
             <li><A to="https://www.nber.org/papers/w26144">Hendren and Sprung-Keyser</A> reviewed 133 US policies. Many that invested in low-income children's health and education paid for themselves through higher taxes later. Most programs for adults did not.</li>
             <li><A to="https://researchonline.lse.ac.uk/id/eprint/107919">Hope and Limberg</A> looked at major tax cuts for the rich in 18 countries over 50 years. The top 1%'s share rose, with no clear effect on growth or unemployment.</li>
           </ul>

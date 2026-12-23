@@ -299,10 +299,6 @@ export function Methods() {
             share are not necessarily the same.
           </p>
           <Lorenz a={v.today} b={v.d1963} la={String(v.latest)} lb="1963" />
-          <p className="sub">
-            James Green-Armytage's work on the Paglin Gini, which separates inequality between age groups (people earn
-            more mid-career) from inequality within them, is planned for a later version.
-          </p>
         </Section>
 
         <Section id="custom-h" title="Custom divisions">

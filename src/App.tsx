@@ -8,7 +8,6 @@ import { Taxes } from './pages/Taxes';
 import { Wealth } from './pages/Wealth';
 import { Sources } from './pages/Sources';
 import { About } from './pages/About';
-import { Ethics } from './pages/Ethics';
 import { Story } from './pages/Story';
 import { Calculator } from './pages/Calculator';
 import { Tradeoffs } from './pages/Tradeoffs';
@@ -19,7 +18,7 @@ const NAV = ['/', '/methods/', '/about/'] as const;
 
 const PAGES: Record<RoutePath, () => JSX.Element> = {
   '/': Calculator, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
-  '/tradeoffs/': Tradeoffs, '/methods/': Methods, '/ethics/': Ethics, '/sources/': Sources, '/about/': About,
+  '/tradeoffs/': Tradeoffs, '/methods/': Methods, '/sources/': Sources, '/about/': About,
 };
 
 export function App() {
@@ -72,11 +71,11 @@ export function App() {
       <footer className="site-foot">
         <p>
           Your Share is a Calculate America tool. Data: World Inequality Database (Piketty, Saez and Zucman); Auten and
-          Splinter; Federal Reserve; BEA; BLS; IRS. See <Link href="/sources/">Sources</Link>,{' '}
-          <Link href="/methods/">Methods</Link> and <Link href="/ethics/">The case</Link>.
+          Splinter; Federal Reserve; BEA; BLS; IRS. See <Link href="/sources/">Sources</Link> and{' '}
+          <Link href="/methods/">Methods</Link>.
         </p>
         <p>
-          More detail: <Link href="/story/">Story</Link>, <Link href="/explore/">Detailed calculator</Link>,{' '}
+          More detail: <Link href="/tradeoffs/">Trade-offs</Link>, <Link href="/story/">Story</Link>, <Link href="/explore/">Detailed calculator</Link>,{' '}
           <Link href="/top/">The top 1%</Link>, <Link href="/taxes/">Taxes</Link>, <Link href="/wealth/">Wealth</Link>.
         </p>
       </footer>

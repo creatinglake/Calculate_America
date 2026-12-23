@@ -9,7 +9,6 @@ export const ROUTES = [
   { path: '/wealth/', title: 'Wealth' },
   { path: '/tradeoffs/', title: 'Trade-offs' },
   { path: '/methods/', title: 'Methods' },
-  { path: '/ethics/', title: 'The case' },
   { path: '/sources/', title: 'Sources' },
   { path: '/about/', title: 'About' },
 ] as const;

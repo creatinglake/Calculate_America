@@ -14,10 +14,10 @@ Calculate America is a platform of interactive tools that help people explore ec
 | `/top/` | The top, up close: zoom grid, parade |
 | `/taxes/` | Tax scenarios |
 | `/wealth/` | Wealth mode |
-| `/tradeoffs/` | Trade-offs of redistribution (draft, not linked until its sources are checked) |
+| `/tradeoffs/` | Trade-offs of a more equal division |
 | `/methods/` | Methods, written from the engine code |
 | `/sources/` | Sources, rendered from `public/data/manifest.json` |
-| `/about/`, `/ethics/` | About; the essay (draft placeholder) |
+| `/about/` | About |
 
 Code layout: `src/engine/` (pure calculation engine, fully tested), `src/model/` (data to engine inputs), `src/pages/`, `src/components/`, `src/charts/`; `pipeline/` (Python data pipeline and `VERIFICATION.md`); `docs/` (feedback log, questions for James).
 
