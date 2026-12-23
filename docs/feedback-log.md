@@ -3,6 +3,7 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- Icon chosen for Calculate America: the calculator keys. Your Share keeps its own look, pie icon and purple colors. Trade-offs page stays up. Mentions of James in the repository can stay.
 - Trade-offs page goes on the site. No notes on any page about James or Adam reviewing things, and no mention of James except as methods advisor (credit on About). The empty "The case" page is gone too.
 - Remove the "income and wealth over time" chart; the summary ends the page.
 - Name decided: Your Share. Asked to put the simple version live. The trade-offs draft stays unlinked until James checks its sources.
