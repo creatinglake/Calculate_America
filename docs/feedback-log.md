@@ -2,6 +2,12 @@
 
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
+## 2026-12-22 (healthcare tool)
+- **Next tool: healthcare.** Adam wants a plan before anything is built. It should show US spending per person, life expectancy and outcomes against other countries; insurance overhead against a government program; Medicare for All studies from the left and the right (Heritage named); how other countries do it and what the US could adopt (little or no copay, a very low yearly limit); history of spending; people without coverage.
+- The first thing people touch must be at least as simple as Your Share, not wonky, with detail behind it.
+- **Name open.** Adam floated "Our Health" and "Healthcare 2.0". Proposed: "Your Health Bill". Not decided.
+- Proposal: https://claude.ai/artifact/8krLR9hk4Jr4fqQ4Vhrz3S
+
 ## 2026-12-22
 - Changed the GoDaddy records; the site went live at calculateamerica.com on 2026-12-23.
 - Said yes to building the home page and moving the site. calculateamerica.us turned out not to be registered; Adam confirmed calculateamerica.com. The address is one line in `src/site.ts`.
