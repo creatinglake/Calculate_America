@@ -1,0 +1,75 @@
+/** Sourced figures for the healthcare tool. Every number here has a link in HEALTH_SOURCES. */
+
+/** National totals for 2025, in billions of dollars (CMS, Medicare Trustees, BEA, Census). */
+export const NATION = {
+  health: 5699, privateInsurance: 1766, outOfPocket: 588.4, medicarePremiums: 171.5, wages: 12999,
+  /** Adults who are on neither Medicare nor Medicaid, in billions of people: 269.8 million, less 69.3 and 39.3 million. */
+  otherAdults: 0.1612,
+  /** Share of all pay that falls in the first $30,000 each worker earns: $4,142 of $11,103 billion in 2023 (Social Security). */
+  firstShare: 0.373,
+} as const;
+
+/** Average costs for one person or household, a year. */
+export const AVERAGE = {
+  /** Job insurance, 2026 (KFF). */
+  job: { one: { you: 1672, all: 9804 }, family: { you: 7471, all: 28303 } },
+  /** Bought on the marketplace, 2026: $178 a month per person after tax credits (KFF). */
+  ownPremium: 178 * 12,
+  /** Spent at the doctor, hospital or pharmacy, per person, 2025 (CMS). */
+  atCare: 1717,
+  /** Medicare, 2023: premiums and everything else a person pays (KFF). */
+  medicare: 6459,
+  /** The basic Medicare Part B premium, 2026: $202.90 a month (Medicare Trustees). */
+  partB: 2434.8,
+} as const;
+
+/** Health spending as a share of the economy, 1970 to 2024 (OECD, by way of the Peterson-KFF tracker). */
+export const HISTORY_START = 1970;
+export const US_SHARE = [6.0, 6.2, 6.4, 6.5, 6.9, 7.3, 7.6, 8.0, 8.0, 8.2, 8.0, 8.4, 9.2, 9.4, 9.4, 9.8, 10.0, 10.4, 10.9, 11.4, 11.1, 11.9, 12.4, 12.8, 12.9, 13.1, 13.3, 13.3, 13.5, 13.6, 12.5, 13.2, 14.0, 14.6, 14.6, 14.6, 14.7, 15.0, 15.2, 16.2, 16.2, 16.2, 16.1, 16.0, 16.2, 16.5, 16.8, 16.7, 16.6, 16.7, 18.7, 17.5, 16.7, 16.8, 17.2];
+export const PEER_SHARE = [4.9, 5.0, 5.1, 5.2, 5.5, 6.1, 6.2, 6.4, 6.4, 6.4, 6.6, 6.6, 6.8, 6.8, 6.7, 6.8, 6.8, 6.9, 6.8, 6.8, 7.1, 7.3, 7.7, 7.8, 7.9, 7.9, 7.9, 8.0, 8.2, 8.3, 8.3, 8.5, 8.8, 9.0, 9.1, 9.1, 9.0, 9.0, 9.3, 10.0, 9.9, 10.2, 10.4, 10.5, 10.6, 10.7, 10.7, 10.7, 10.7, 10.8, 11.7, 11.8, 11.2, 11.0, 11.2];
+
+export interface Country {
+  name: string; how: string; spend: number; life: number; skipped: number; surgery: number | null; limit: string;
+}
+export const US: Country = {
+  name: 'United States', how: '', spend: 14775, life: 79.0, skipped: 42, surgery: 39,
+  limit: 'Up to $10,600 a person, or $21,200 a family, on top of premiums',
+};
+export const COUNTRIES: readonly Country[] = [
+  { name: 'Netherlands', spend: 8436, life: 81.9, skipped: 11, surgery: 58, how: 'Everyone must have private insurance. Insurers have to accept everyone, and the government sets the rules and helps people pay.', limit: '€385 a year for most care. Seeing your family doctor is free.' },
+  { name: 'Germany', spend: 9365, life: 81.2, skipped: 15, surgery: 50, how: 'Most people belong to one of many nonprofit insurance funds. Workers and employers each pay a share of wages.', limit: '2% of household income, or 1% for people with a long-term illness' },
+  { name: 'Canada', spend: 7301, life: 82.2, skipped: 22, surgery: null, how: 'Each province runs one public plan, paid for with taxes. Doctors are mostly in private practice.', limit: 'Nothing for doctors and hospitals. Medicine and dental care are often separate.' },
+  { name: 'United Kingdom', spend: 6747, life: 81.3, skipped: 13, surgery: 31, how: 'The government pays for care with taxes, and it runs most hospitals itself.', limit: 'Nothing for doctors and hospitals. There are some charges for medicine and dental care.' },
+  { name: 'Switzerland', spend: 9963, life: 84.2, skipped: 24, surgery: 44, how: 'Everyone must buy private insurance. The basic plan is nonprofit, and people with lower incomes get help paying.', limit: 'CHF 1,000 a year on the standard plan (2020 rules)' },
+  { name: 'Japan', spend: 5790, life: 84.1, skipped: 10, surgery: null, how: 'Everyone has public insurance through work or where they live. The government sets one price list for the whole country.', limit: '10% to 30% of each bill, up to a monthly limit based on income' },
+];
+
+export interface Study { name: string; by: string; year: number; low: number; high?: number; url: string }
+/** Published estimates of how total US health spending would change, in percent. */
+export const STUDIES: readonly Study[] = [
+  { name: 'Yale-led study in The Lancet', by: 'Galvani and others', year: 2020, low: -13, url: 'https://doi.org/10.1016/S0140-6736(19)33019-3' },
+  { name: 'University of Massachusetts', by: 'PERI', year: 2018, low: -9.6, url: 'https://peri.umass.edu/publication/economic-analysis-of-medicare-for-all/' },
+  { name: 'Urban Institute, simpler plan', by: 'Some copays, fewer benefits', year: 2019, low: -6, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
+  { name: 'RAND', by: 'Higher if there are enough doctors to meet demand', year: 2019, low: 1.8, high: 9.8, url: 'https://www.rand.org/pubs/research_reports/RR3106.html' },
+  { name: 'Urban Institute, broad plan', by: 'No copays, plus dental, vision and long-term care', year: 2019, low: 20.6, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
+];
+
+/** Smaller fixes to today's system: Urban Institute's four options, 2019, from no increase to 1.1% more. */
+export const FIX_RANGE = [0, 0.011] as const;
+
+export const HEALTH_SOURCES = [
+  ['Insurance through a job, 2026', 'KFF Employer Health Benefits Survey', 'https://www.kff.org/private-insurance/workers-now-pay-7471-on-average-annually-for-family-health-coverage-up-9-or-621-from-2025-benchmark-employer-health-benefits-survey-finds/'],
+  ['Marketplace premiums, 2026', 'KFF', 'https://www.kff.org/affordable-care-act/what-we-know-so-far-about-2026-aca-marketplace-enrollment-premiums-and-deductibles/'],
+  ['What people on Medicare pay, 2023', 'KFF', 'https://www.kff.org/medicare/key-facts-about-health-care-affordability-for-people-with-medicare/'],
+  ['US health spending, 1960 to 2025', 'Centers for Medicare and Medicaid Services', 'https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet'],
+  ['Total wages and prices, 2025', 'Bureau of Economic Analysis, through FRED', 'https://fred.stlouisfed.org/series/A4102C1A027NBEA'],
+  ['How pay is spread among workers, 2023', 'Social Security Administration', 'https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2023'],
+  ['Number of adults, 2025', 'Census Bureau', 'https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html'],
+  ['Number of people on Medicaid, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights'],
+  ['Smaller fixes to today\'s system, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
+  ['Spending by country, 1970 to 2024', 'Peterson-KFF Health System Tracker, from OECD data', 'https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/'],
+  ['Length of life by country, 2024', 'Peterson-KFF Health System Tracker', 'https://www.healthsystemtracker.org/health-well-being/u-s-life-expectancy-compare-countries/'],
+  ['Skipping care because of cost, 2026', 'Commonwealth Fund', 'https://www.commonwealthfund.org/publications/surveys/2026/dec/how-other-countries-protect-people-from-high-costs-2026-intl-survey'],
+  ['Waiting for surgery, 2023', 'The Health Foundation, from the Commonwealth Fund survey', 'https://www.health.org.uk/reports-and-analysis/briefings/feeling-the-pressure-what-the-2023-commonwealth-fund-survey-reveals'],
+  ['How each country works, 2020', 'Commonwealth Fund country profiles', 'https://www.commonwealthfund.org/sites/default/files/2020-12/International_Profiles_of_Health_Care_Systems_Dec2020.pdf'],
+] as const;

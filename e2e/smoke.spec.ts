@@ -4,6 +4,7 @@ import { ROUTES } from '../src/routes.ts';
 const HEADINGS: Record<string, string> = {
   '/': 'See for yourself how America adds up',
   '/your-share/': 'What would you make if America divided its income differently?',
+  '/health-bill/': 'What does your healthcare really cost?',
   '/story/': 'How America divides its income, and what your share would be if it were divided differently',
   '/explore/': 'Same size economy, divided another way',
   '/top/': 'Ten times smaller, again and again',
@@ -121,4 +122,19 @@ test('wealth page ranks a net worth', async ({ page }) => {
 test('unknown paths show a not-found page', async ({ page }) => {
   await page.goto('/no-such-page/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+});
+
+test('health bill follows the household, and shows savings with a range', async ({ page }) => {
+  await page.goto('/health-bill/');
+  await expect(page).toHaveTitle(/Your Health Bill/);
+  await expect(page.getByTestId('bill')).toHaveText('$31,737 a year');
+  await expect(page.getByTestId('free')).toContainText("You'd save $10,600 a year");
+  await expect(page.getByTestId('free')).toContainText('The range is from saving $18,000 to saving $3,300.');
+  await page.getByText('Use your own numbers').first().click();
+  await page.getByLabel("Your household's yearly pay from work").fill('250000');
+  await expect(page.getByTestId('free')).toContainText("You'd pay");
+  await page.getByRole('button', { name: 'Just me' }).click();
+  await expect(page.getByTestId('bill')).toHaveText('$11,521 a year');
+  await page.getByRole('button', { name: 'Japan' }).click();
+  await expect(page.getByText('No data')).toBeVisible();
 });

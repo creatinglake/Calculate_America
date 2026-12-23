@@ -3,6 +3,7 @@
 export const ROUTES = [
   { path: '/', title: 'Home' },
   { path: '/your-share/', title: 'Calculator' },
+  { path: '/health-bill/', title: 'Your Health Bill' },
   { path: '/story/', title: 'Story' },
   { path: '/explore/', title: 'Detailed calculator' },
   { path: '/top/', title: 'The top, up close' },

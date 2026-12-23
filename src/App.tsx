@@ -10,6 +10,7 @@ import { Sources } from './pages/Sources';
 import { About } from './pages/About';
 import { Story } from './pages/Story';
 import { Calculator } from './pages/Calculator';
+import { HealthBill } from './pages/HealthBill';
 import { Home } from './pages/Home';
 import { Tradeoffs } from './pages/Tradeoffs';
 import { Methods } from './pages/Methods';
@@ -18,7 +19,7 @@ import { Methods } from './pages/Methods';
 const NAV = ['/your-share/', '/methods/', '/about/'] as const;
 
 const PAGES: Record<RoutePath, () => JSX.Element> = {
-  '/': Home, '/your-share/': Calculator, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
+  '/': Home, '/your-share/': Calculator, '/health-bill/': HealthBill, '/story/': Story, '/explore/': Explore, '/top/': Top, '/taxes/': Taxes, '/wealth/': Wealth,
   '/tradeoffs/': Tradeoffs, '/methods/': Methods, '/sources/': Sources, '/about/': About,
 };
 
@@ -29,14 +30,16 @@ export function App() {
   const route = ROUTES.find((r) => r.path === matchRoute(path));
   const Page = route ? PAGES[route.path] : null;
   const home = route?.path === '/';
+  const health = route?.path === '/health-bill/';
 
   // Each page's file already says this; it changes here when moving between them.
   useEffect(() => {
-    document.title = home ? 'Calculate America' : 'Your Share · Calculate America';
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', home ? '/calculate-america.svg' : '/favicon.svg');
-  }, [home]);
+    document.title = home ? 'Calculate America' : health ? 'Your Health Bill · Calculate America' : 'Your Share · Calculate America';
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', home ? '/calculate-america.svg' : health ? '/health-bill.svg' : '/favicon.svg');
+  }, [home, health]);
 
   if (home) return <Home />;
+  if (health) return <HealthBill />;
 
   return (
     <>

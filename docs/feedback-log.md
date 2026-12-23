@@ -2,6 +2,14 @@
 
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
+
+## 2026-12-23: first healthcare draft (working name: Your Health Bill)
+
+- Adam agreed with the proposal and asked for the first three pieces, to see how it's coming along.
+- Address how many people lose their insurance because of a major illness, and then can't get care. No national count was found, so the page says so and shows four partial studies.
+- Compare each system with today's, including how much each household would save. Show one number, the middle of the studies' range, with the range in small text.
+- Built at /health-bill/ on the `healthcare-tool` branch. Not linked from the site and not live.
+
 ## 2026-12-22 (healthcare tool)
 - **Next tool: healthcare.** Adam wants a plan before anything is built. It should show US spending per person, life expectancy and outcomes against other countries; insurance overhead against a government program; Medicare for All studies from the left and the right (Heritage named); how other countries do it and what the US could adopt (little or no copay, a very low yearly limit); history of spending; people without coverage.
 - The first thing people touch must be at least as simple as Your Share, not wonky, with detail behind it.
