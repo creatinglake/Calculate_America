@@ -46,6 +46,9 @@ export const PEER_SHARE = [4.9, 5.0, 5.1, 5.2, 5.5, 6.1, 6.2, 6.4, 6.4, 6.4, 6.6
 export interface Country {
   name: string; how: string; spend: number; life: number; skipped: number; surgery: number | null; limit: string;
 }
+/** Billions of people in the US in 2024: CMS's $5,278.6 billion divided by its $15,474 a person. */
+export const PEOPLE_2024 = 0.3411;
+
 export const US: Country = {
   name: 'United States', how: '', spend: 14775, life: 79.0, skipped: 42, surgery: 39,
   limit: 'Up to $10,600 a person, or $21,200 a family, on top of premiums',
@@ -89,6 +92,8 @@ export const HEALTH_SOURCES = [
   ['Number of people on Medicaid, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights'],
   ['Smaller fixes to today\'s system, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
   ['Spending by country, 1970 to 2024', 'Peterson-KFF Health System Tracker, from OECD data', 'https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/'],
+  ['Why the US spends more, 2025', 'KFF', 'https://www.kff.org/health-costs/how-do-healthcare-prices-and-use-in-the-u-s-compare-to-other-countries/'],
+  ['US health spending, total and per person, 2024', 'American Medical Association, from CMS data', 'https://www.ama-assn.org/system/files/prp-national-health-expenditures-increased-healthcare-utilization.pdf'],
   ['Length of life by country, 2024', 'Peterson-KFF Health System Tracker', 'https://www.healthsystemtracker.org/health-well-being/u-s-life-expectancy-compare-countries/'],
   ['Skipping care because of cost, 2026', 'Commonwealth Fund', 'https://www.commonwealthfund.org/publications/surveys/2026/dec/how-other-countries-protect-people-from-high-costs-2026-intl-survey'],
   ['Waiting for surgery, 2023', 'The Health Foundation, from the Commonwealth Fund survey', 'https://www.health.org.uk/reports-and-analysis/briefings/feeling-the-pressure-what-the-2023-commonwealth-fund-survey-reveals'],

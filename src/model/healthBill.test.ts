@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AVERAGE, FIRST_PAY, NATION, PEER_SHARE, US_SHARE } from '../data/healthcare';
-import { COVERAGE, SYSTEMS, direct, marketplacePremium, payCharge, planPremium, savings, studyRange, today, typical, under, withPay } from './healthBill';
+import { AVERAGE, COUNTRIES, FIRST_PAY, NATION, PEER_SHARE, US_SHARE } from '../data/healthcare';
+import { COVERAGE, SYSTEMS, direct, gap, marketplacePremium, nation, payCharge, planPremium, savings, studyRange, today, typical, under, withPay } from './healthBill';
 
 const job = typical('job', 'family');
 
@@ -57,6 +57,20 @@ describe('health bill', () => {
     for (const sys of SYSTEMS) {
       const s = savings(sys, job);
       expect(s.saved).toBeCloseTo((s.best + s.worst) / 2, 6);
+    }
+  });
+  it('shows the gap with other countries per person, per four and nationwide', () => {
+    const g = gap(COUNTRIES[0]!, 'one');
+    expect(g.here).toBe(14775 - 8436);
+    expect(gap(COUNTRIES[0]!, 'family').here).toBe(4 * g.here);
+    expect(g.nation).toBeCloseTo(g.us - g.them, 6);
+    expect(g.nation).toBeCloseTo(2162, 0);
+  });
+  it('the national change matches the change for the average person', () => {
+    for (const s of SYSTEMS) {
+      const n = nation(s), avg = typical('average', 'one');
+      expect(n.total - n.change).toBeCloseTo(NATION.health, 6);
+      expect(savings(s, avg).bill.total / today(avg).total).toBeCloseTo(n.total / NATION.health, 6);
     }
   });
   it('has a full history series', () => {

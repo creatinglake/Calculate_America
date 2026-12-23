@@ -5,6 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-23: healthcare draft 2, full cost to society
 
+- Show the total cost of the whole US system, and spell out how much less other countries spend: per person or per family of 4, and for the whole country. The four options show the national change too.
 - Open the tool with an introduction: see what we pay now, what we might pay with other systems, and how it affects your bottom line.
 - Buying your own insurance looked misleadingly cheap. The draft showed only what people pay after the tax credit there, but the worker's and the employer's money for job insurance.
 - Always show the full cost to society, per person or for a family of 4, and show who pays which part. A subsidy must never make the cost look lower.

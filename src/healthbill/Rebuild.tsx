@@ -1,7 +1,8 @@
 /** Four ways to rebuild the system: the full cost, who pays, and what this household would save. */
 import { useState } from 'react';
-import { direct, payCharge, planPremium, savings, studyRange, today, withPay, type Household, type System } from '../model/healthBill';
-import { about, Band, BillBar, BillKey, Money, usd, Who } from './parts';
+import { direct, nation, payCharge, planPremium, savings, studyRange, today, withPay, type Household, type System } from '../model/healthBill';
+import { NATION } from '../data/healthcare';
+import { about, Band, big, BillBar, BillKey, Money, usd, Who } from './parts';
 
 const OPTIONS: { id: System; name: string; like: string; what: string; good: string; hard: string }[] = [
   { id: 'fix', name: 'Fix what we have', like: 'The US today, with changes', what: 'Keep today\'s insurance. Lower the most you can pay in a year, and limit the prices hospitals and drug companies charge.', good: 'The smallest change. Most people keep their plan.', hard: 'Some people stay uninsured, and you can still lose job insurance when you\'re sick.' },
@@ -16,6 +17,8 @@ function range(best: number, worst: number): string | null {
   return `The range is from ${say(best)} to ${say(worst)}.`;
 }
 
+const nationChange = (bn: number) => (Math.abs(bn) < 5 ? 'no change' : `${big(Math.abs(bn))} ${bn < 0 ? 'less' : 'more'}`);
+
 export function Rebuild({ home, set }: { home: Household; set: (h: Household) => void }) {
   const [skip, setSkip] = useState(0);
   const now = today(home), nowDirect = direct(now), average = home.coverage === 'average';
@@ -26,7 +29,7 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
   const of = skip ? `pay above ${about(skip)}` : 'all pay';
   const you = average ? 'People and employers' : home.coverage === 'job' ? 'You and your employer' : 'You';
   return (
-    <Band id="rebuild" title="How could we rebuild it, and what would you save?" lead="Here are four ways to do it. Each one shows the full cost, who pays, and what would change for you.">
+    <Band id="rebuild" title="How could we rebuild it, and what would you save?" lead="Here are four ways to do it. Each one shows the full cost, who pays, and what would change for you and for the whole country.">
       <Who home={home} set={set} />
       {!average && <div className="hb-pay"><Money label="Household pay from work in a year" value={home.pay} onChange={(n) => set(withPay(home, n))} /></div>}
       <div className="hb-skip">
@@ -41,12 +44,12 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
         {average && <p className="hb-fine">This changes who pays, not the average for everyone. Pick a kind of coverage to see the difference it makes.</p>}
       </div>
       <BillKey />
-      <div className="hb-now"><div className="hb-top"><h3>Today</h3><p className="hb-cost">{about(now.total)}<small> full cost</small></p></div><BillBar bill={now} max={max} /><p>{you} pay <b>{about(nowDirect)}</b> of it directly.</p></div>
+      <div className="hb-now"><div className="hb-top"><h3>Today</h3><p className="hb-cost">{about(now.total)}<small> full cost</small></p></div><BillBar bill={now} max={max} /><p>{you} pay <b>{about(nowDirect)}</b> of it directly.</p><p>The whole country spends <b>{big(NATION.health)}</b> a year.</p></div>
       <ul className="hb-options" aria-live="polite">
         {bills.map((o) => {
           // A difference under 1% is too small to call.
           const saved = Math.abs(o.saved) < Math.max(100, now.total * 0.01) ? 0 : o.saved;
-          const small = range(o.best, o.worst), extra = direct(o.bill) - o.bill.total;
+          const small = range(o.best, o.worst), extra = direct(o.bill) - o.bill.total, all = nation(o.id);
           return (
             <li key={o.id} data-testid={o.id}>
               <div className="hb-top"><div><h3>{o.name}</h3><p className="hb-fine">{o.like}</p></div><p className="hb-cost">{about(o.bill.total)}<small> full cost</small></p></div>
@@ -55,6 +58,8 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
               <div><p className={`hb-diff ${saved > 0 ? 'hb-save' : saved < 0 ? 'hb-more' : ''}`}>{saved > 0 ? `That saves ${about(saved)} a year` : saved < 0 ? `That's ${about(-saved)} more a year` : 'About the same as today'}</p>
                 {small && <p className="hb-fine">{small}</p>}
                 {extra > 100 && <p className="hb-fine">About {about(extra)} of this helps pay for other people's care.</p>}</div>
+              <div><p>The whole country would spend <b>{big(all.total)}</b> a year, {Math.abs(all.change) < NATION.health * 0.01 ? 'about the same as today' : <>about <b>{nationChange(all.change)}</b> than today</>}.</p>
+                <p className="hb-fine">The range is from {nationChange(all.best)} to {nationChange(all.worst)}.</p></div>
               <p>{o.what}</p>
               <p><b>Upside:</b> {o.good}</p>
               <p><b>Downside:</b> {o.hard}</p>

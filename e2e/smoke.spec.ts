@@ -145,6 +145,13 @@ test('health bill shows the full cost, who pays it, and savings with a range', a
   await page.getByRole('slider').fill('100000');
   await expect(page.getByTestId('rate')).toContainText('82% of pay above $100,000');
   await expect(page.getByText("isn't realistic")).toBeVisible();
+  await expect(page.getByText('$5.7 trillion is what the whole US spent')).toBeVisible();
+  await expect(free).toContainText('$5.9 trillion a year, about $220 billion more than today');
+  const gap = page.getByTestId('gap');
+  await expect(gap).toContainText('$25,356 less per family of 4');
+  await expect(gap).toContainText('$2.2 trillion less as a country');
+  await page.getByRole('button', { name: '1 person' }).first().click();
+  await expect(gap).toContainText('$6,339 less per person');
   await page.getByRole('button', { name: 'Japan' }).click();
   await expect(page.getByText('No data')).toBeVisible();
 });

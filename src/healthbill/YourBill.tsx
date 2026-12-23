@@ -1,8 +1,8 @@
 /** The first screen: the full cost of healthcare for a person or a family of 4, and who pays it. */
 import type { ReactNode } from 'react';
-import { AVERAGE } from '../data/healthcare';
+import { AVERAGE, NATION } from '../data/healthcare';
 import { direct, today, typical, withPay, type Coverage, type Household } from '../model/healthBill';
-import { about, Money, Who, usd } from './parts';
+import { about, big, Money, Who, usd } from './parts';
 
 const NOTE: Record<Coverage, ReactNode> = {
   average: "This is everything the US spent on healthcare in 2025, split evenly among everyone. It's more than a typical family's own care costs, because it includes older and very sick people, and things like public health, research and new hospitals.",
@@ -29,6 +29,7 @@ export function YourBill({ home, set }: { home: Household; set: (h: Household) =
         <div className="hb-ask">
           <h1>What does healthcare really cost?</h1>
           <p className="hb-lead">See what we pay now, what we might pay under other systems, and how each one would affect your bottom line.</p>
+          <p className="hb-total"><b>{big(NATION.health)}</b> is what the whole US spent on healthcare in 2025.</p>
           <Who home={home} set={set} />
         </div>
         <div className="hb-card" aria-live="polite">

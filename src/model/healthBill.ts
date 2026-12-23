@@ -9,7 +9,7 @@
  * dollar or only above the first part each worker earns. Taxes that already pay
  * for healthcare keep doing so.
  */
-import { AVERAGE, CREDIT, FIRST_PAY, FIX_RANGE, NATION, STUDIES } from '../data/healthcare';
+import { AVERAGE, CREDIT, FIRST_PAY, FIX_RANGE, NATION, PEOPLE_2024, STUDIES, US, type Country } from '../data/healthcare';
 
 export const COVERAGE = ['average', 'job', 'own', 'medicare', 'medicaid', 'none'] as const;
 export type Coverage = (typeof COVERAGE)[number];
@@ -116,6 +116,18 @@ const found = STUDIES.flatMap((s) => [s.low, s.high ?? s.low]);
 export function studyRange(system: System): { low: number; mid: number; high: number } {
   const [low, high] = system === 'fix' ? FIX_RANGE : [Math.min(...found) / 100, Math.max(...found) / 100];
   return { low, mid: (low + high) / 2, high };
+}
+
+/** What the whole country would spend a year, in billions: the middle of the studies' range, with the ends as changes from today. */
+export function nation(system: System) {
+  const r = studyRange(system);
+  return { total: NATION.health * (1 + r.mid), change: NATION.health * r.mid, best: NATION.health * r.low, worst: NATION.health * r.high };
+}
+
+/** How much less we'd spend at another country's rate: for one person or four, and for everyone, in billions. */
+export function gap(country: Country, size: Size) {
+  const each = US.spend - country.spend;
+  return { here: each * (size === 'one' ? 1 : 4), nation: each * PEOPLE_2024, us: US.spend * PEOPLE_2024, them: country.spend * PEOPLE_2024 };
 }
 
 /** What a household and its employer would save a year: the middle of the studies' range, with the best and worst ends. */

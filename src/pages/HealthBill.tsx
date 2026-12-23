@@ -22,7 +22,7 @@ export function HealthBill() {
       </div></header>
       <main>
         <YourBill home={home} set={setHome} />
-        <Compare />
+        <Compare home={home} set={setHome} />
         <History />
         <Rebuild home={home} set={setHome} />
         <GettingSick />
