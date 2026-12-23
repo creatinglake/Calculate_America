@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { career, fifthShares, shapeOf } from '../engine';
 import { loadData } from '../engine/test/data';
 import type { Comparisons, Macro } from '../data/load';
-import { TYPICAL_CLIMB, distributionFor, prepare, simpleResult, type Choice } from './simple';
+import { TYPICAL_CLIMB, distributionFor, prepare, simpleResult, whoGains, type Choice } from './simple';
 
 const json = <T,>(name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as T;
 const data = prepare(loadData('us-ptinc'), json<Comparisons>('comparisons'), json<Macro>('us-macro'));
@@ -42,6 +42,19 @@ describe('simple calculator', () => {
     expect(up.yearly).toBe(flat.yearly);
     expect(up.total).toBeGreaterThan(flat.total);
     expect(run('1963', { years: 50 }).byYear).toHaveLength(50);
+  });
+
+  it('counts who gains and who loses', () => {
+    expect(whoGains(data.today, data.today)).toEqual({ more: 0, less: 0 });
+    const g = whoGains(data.today, distributionFor(data, 'equal', null)!);
+    expect(g.more).toBeGreaterThan(0.5);
+    expect(g.more + g.less).toBeGreaterThan(0.99);
+  });
+
+  it('the sign of wealth does not depend on the savings slider', () => {
+    const r = run('1963', { income: 900000, saveRate: 0 });
+    expect(Math.abs(r.wealth)).toBe(0);
+    expect(r.wealthIfAll).toBeLessThan(0);
   });
 
   it('saving everything with no return equals the extra income', () => {

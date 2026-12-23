@@ -2,16 +2,17 @@
  * / : the calculator. Your income, your years of work, and a way of dividing
  * the country's income; the result is what that would have meant for you.
  */
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { SP500_REAL_RETURN, fifthShares, fromDataFile, mean, type FifthShares } from '../engine';
 import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
 import { TopTable } from '../charts/TopTable';
 import { WorkingLife } from '../charts/WorkingLife';
+import { Summary } from '../components/Summary';
 import { FifthSliders } from '../components/FifthSliders';
 import { parseAmount } from '../components/IncomeForm';
-import { distributionFor, prepare, simpleResult, wealthFor, type Choice } from '../model/simple';
+import { distributionFor, prepare, simpleResult, wealthFor, whoGains, type Choice } from '../model/simple';
 import { INCOME_STOPS, stopFor } from '../ui/incomeSlider';
 import { useTween } from '../ui/useTween';
 import { money, moneyDiff, percentAbove } from '../ui/format';
@@ -23,6 +24,16 @@ const CHOICES: { key: Choice; title: string; note: string }[] = [
   { key: 'equal', title: 'Everyone equal', note: 'Every adult gets the same amount' },
   { key: 'custom', title: 'Make your own', note: 'Set what each group gets' },
 ];
+/** Each choice, to follow "If America divided its income". */
+const PHRASE: Record<Choice, string> = {
+  '1963': 'the way it did in 1963', '1980': 'the way it did in 1980', SE: 'the way Sweden does today',
+  equal: 'equally', custom: 'the way I would',
+};
+/** A shared link can open on a division, like ?split=1980. */
+const fromLink = (): Choice => {
+  const s = new URLSearchParams(window.location.search).get('split');
+  return CHOICES.some((c) => c.key === s && c.key !== 'custom') ? (s as Choice) : '1963';
+};
 const MAX_YEARS = 50;
 /** Share of the extra income invested, until the person moves the slider. */
 const DEFAULT_INVESTED = 0.5;
@@ -34,7 +45,7 @@ export function Calculator() {
   const [edited, setEdited] = useState(false);
   const [couple, setCouple] = useState(false);
   const [years, setYears] = useState(20);
-  const [choice, setChoice] = useState<Choice>('1963');
+  const [choice, setChoice] = useState<Choice>(fromLink);
   const [custom, setCustom] = useState<FifthShares | null>(null);
   const [save, setSave] = useState(DEFAULT_INVESTED);
 
@@ -54,13 +65,29 @@ export function Calculator() {
 
   const [yearly, total, wealth] = useTween(result ? [result.yearly, result.total, result.wealth] : [0, 0, 0]) as [number, number, number];
 
+  const wealthNow = useMemo(() => (hweal.data && data ? fromDataFile(hweal.data, data.year) : null), [hweal.data, data]);
+  // The bar with the headline numbers steps aside while the result or the summary is on screen.
+  const [barHidden, setBarHidden] = useState(true);
+  const ready = result !== null;
+  useEffect(() => {
+    if (!ready) return;
+    const check = () => {
+      const res = document.querySelector('.result')?.getBoundingClientRect(), end = document.getElementById('summary')?.getBoundingClientRect();
+      const bottom = window.innerHeight - 90;
+      setBarHidden(!!res && !!end && ((res.top < bottom && res.bottom > 120) || end.top < bottom));
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
+  }, [ready, choice, wealthNow]);
+
   const intro = (
     <div className="intro">
       <h1>What would you make if America divided its income differently?</h1>
       <p className="dek">Same country, same total income. Only the way it's shared changes.</p>
     </div>
   );
-  const wealthNow = useMemo(() => (hweal.data && data ? fromDataFile(hweal.data, data.year) : null), [hweal.data, data]);
   const wealthThen = useMemo(() => (hweal.data && data ? wealthFor(hweal.data, data.comparisons, data.year, choice) : null), [hweal.data, data, choice]);
   const error = ptinc.error ?? comparisons.error ?? macro.error ?? hweal.error;
   if (error) return <>{intro}<p role="alert" className="alert">Couldn't load the data: {error}</p></>;
@@ -91,6 +118,8 @@ export function Calculator() {
   const tone = (n: number) => n < 0;
   // "Extra", "Lost" or "Change in", so the short titles always match the number's sign.
   const word = (n: number) => { const s = Math.sign(Math.round(n / 100)); return s > 0 ? 'Extra' : s < 0 ? 'Lost' : 'Change in'; };
+  const losing = !!result && result.wealthIfAll < 0;
+  const percent = `${Math.round(save * 100)}%`;
   const mixed = result && Math.sign(Math.round(result.yearly / 100)) !== Math.sign(Math.round(result.total / 100));
 
   return (
@@ -147,9 +176,9 @@ export function Calculator() {
         </div>
 
         {result && (
-          <a className="peek" href={`#${id}-res`} onClick={(e) => { e.preventDefault(); document.getElementById(`${id}-res`)?.scrollIntoView({ block: 'center' }); }}>
-            <span><strong data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</strong> income per year</span>
-            <span><strong data-negative={tone(result.total)}>{moneyDiff(total)}</strong> income over {years} {years === 1 ? 'year' : 'years'}</span>
+          <a className="peek" data-hidden={barHidden} tabIndex={barHidden ? -1 : undefined} aria-hidden={barHidden} href={`#${id}-res`} onClick={(e) => { e.preventDefault(); document.getElementById(`${id}-res`)?.scrollIntoView({ block: 'center' }); }}>
+            <span><strong data-negative={tone(result.yearly)}>{moneyDiff(yearly)}</strong> {word(result.yearly).toLowerCase()} income per year</span>
+            <span><strong data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</strong> {word(result.wealth).toLowerCase()} wealth over {years} {years === 1 ? 'year' : 'years'}</span>
           </a>
         )}
 
@@ -174,17 +203,21 @@ export function Calculator() {
                   <p className="fine">Each year's change, added up.</p>
                 </div>
                 <div className="tile">
-                  <h3 className="glance" data-negative={tone(result.wealth)}>{word(result.wealth)} wealth{result.wealth > 0 ? ' built up' : ''}</h3>
+                  <h3 className="glance" data-negative={tone(result.wealth)}>{losing ? 'Less' : 'Extra'} wealth built up</h3>
                   <p className="tile-num" data-negative={tone(result.wealth)}>{moneyDiff(wealth)}</p>
-                  <p className="tile-line">Change in wealth today if you'd saved {Math.round(save * 100)}% of it in the S&amp;P 500</p>
+                  <p className="tile-line">{losing
+                    ? <>Change in wealth today if {percent} of the lost income had come out of your S&amp;P 500 savings</>
+                    : <>Change in wealth today if you'd saved {percent} of it in the S&amp;P 500</>}</p>
                   <div className="slider-row save-row">
-                    <label htmlFor={`${id}-save`}>Amount saved</label>
-                    <output htmlFor={`${id}-save`} className="tabular">{Math.round(save * 100)}%</output>
+                    <label htmlFor={`${id}-save`}>{losing ? 'Taken out of savings' : 'Amount saved'}</label>
+                    <output htmlFor={`${id}-save`} className="tabular">{percent}</output>
                   </div>
                   <input id={`${id}-save`} type="range" min={0} max={100} step={5} value={Math.round(save * 100)}
-                    aria-valuetext={`${Math.round(save * 100)}%`} onChange={(e) => setSave(Number(e.target.value) / 100)} />
+                    aria-valuetext={percent} onChange={(e) => setSave(Number(e.target.value) / 100)} />
                   <p className="slide-ends" aria-hidden><span>0%</span><span>100%</span></p>
-                  <p className="fine">How much of the extra income you'd have put away. Assumes it grew {Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
+                  <p className="fine">{losing
+                    ? "With less income, you'd save less, spend less, or both. This is how much would come out of saving. Assumes savings grow "
+                    : "How much of the extra income you'd have put away. Assumes it grew "}{Math.round(SP500_REAL_RETURN * 100)}% a year, a rough average and not a promise.</p>
                 </div>
               </div>
               {mixed && (
@@ -211,6 +244,7 @@ export function Calculator() {
             </ul>
             <p className="sub"><Link href="/methods/">Full methods</Link> and <Link href="/sources/">data sources</Link>.</p>
           </details>
+          {result && <Summary result={result} phrase={PHRASE[choice]} split={choice === 'custom' ? '' : choice} years={years} save={save} couple={couple} gains={whoGains(data.today, scenario)} />}
         </div>
       </div>
     </>

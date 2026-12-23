@@ -36,6 +36,15 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await expect(page.getByText("Change in wealth today if you'd saved 50% of it in the S&P 500")).toBeVisible();
   for (const name of ['Extra income per year', 'Total extra income', 'Extra wealth built up']) await expect(page.getByRole('heading', { name })).toBeVisible();
   await page.getByRole('radio', { name: /^America in 1963/ }).check();
+  await page.getByLabel('Income per year, before taxes').fill('900,000');
+  await expect(page.getByText(/^Taken out of savings/)).toBeVisible();
+  const summary = page.getByRole('region', { name: /If America divided its income the way it did in 1963, you would come out behind/ });
+  await expect(summary.getByText(/less income every year/)).toBeVisible();
+  await expect(summary.locator('.share-text')).not.toContainText('$');
+  await summary.getByLabel('Include my number').check();
+  await expect(summary.locator('.share-text')).toContainText(/I'd make \$[\d,]+ less a year/);
+  await page.getByLabel('Income per year, before taxes').fill('40,000');
+  await expect(page.getByText(/^Amount saved/)).toBeVisible();
   const inside = page.getByRole('region', { name: 'Inside the top 1%' });
   await inside.getByRole('radio', { name: 'Wealth' }).click();
   await expect(inside.getByRole('row', { name: /Billionaires.*735 people/ })).toBeVisible();
@@ -50,6 +59,11 @@ test('simple calculator answers income, years and division', async ({ page }) =>
   await expect(top).toHaveValue('10');
   await expect(inside.getByRole('row', { name: /\$4\.83 trillion.*20\.7% of all income.*\$0\.23 trillion.*\$89,400 each.*1\.0% of all income/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your result: Your division' })).toBeVisible();
+});
+
+test('a shared link opens on its division', async ({ page }) => {
+  await page.goto('/?split=SE');
+  await expect(page.getByRole('radio', { name: /Sweden today/ })).toBeChecked();
 });
 
 test('calculator returns a result', async ({ page }) => {

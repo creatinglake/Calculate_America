@@ -3,6 +3,9 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- "Amount saved" makes no sense for a loss. It now says how much of the lost income would come out of savings.
+- Don't end on the line chart. End on a summary of extra income per year and wealth, worded differently for a gain and a loss, with sharing.
+- Headline numbers bar: wondered if it should follow people through the whole page. Trying it, hidden while the result or summary is on screen.
 - Growth effects stay out of the calculator: it depends on the policies, and taxing the rich isn't assumed. The trade-offs page now says so and covers more equal paychecks.
 - Note under years worked: say it's based on a typical 1% raise over a working life.
 - Income slider: start at $1,000 and round to the nearest $1,000. Savings slider: label it "Amount saved", 0% to 100%.

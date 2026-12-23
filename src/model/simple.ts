@@ -78,6 +78,18 @@ export function wealthFor(hweal: DataFile, comparisons: Comparisons, year: numbe
  */
 export const TYPICAL_CLIMB = 0.01;
 
+/** Parts of all adults who would make more, and less, this year under a division. */
+export function whoGains(today: Distribution, scenario: Distribution): { more: number; less: number } {
+  const T = shapeOf(today), S = shapeOf(scenario), N = 1000;
+  let more = 0, less = 0;
+  for (let i = 0; i < N; i++) {
+    const p = (i + 0.5) / N, d = counterfactual(p, T.mean, S) - T.Q.q(p);
+    if (d > 1) more++;
+    else if (d < -1) less++;
+  }
+  return { more: more / N, less: less / N };
+}
+
 export interface SimpleResult {
   percentile: number;
   newIncome: number;
@@ -87,6 +99,8 @@ export interface SimpleResult {
   total: number;
   /** What the saved part has grown to. */
   wealth: number;
+  /** The same if all of it were saved, so its sign doesn't depend on the savings slider. */
+  wealthIfAll: number;
   byYear: { year: number; total: number; wealth: number }[];
 }
 
@@ -113,5 +127,5 @@ export function simpleResult(
   const saved = accumulate(flows, input.saveRate, input.realReturn);
   let total = 0;
   const byYear = flows.map((f, i) => ({ year: f.year, total: (total += f.amount), wealth: saved.byYear[i]!.balance }));
-  return { percentile, newIncome, yearly: newIncome - input.income, firstYear, total, wealth: saved.total, byYear };
+  return { percentile, newIncome, yearly: newIncome - input.income, firstYear, total, wealth: saved.total, wealthIfAll: accumulate(flows, 1, input.realReturn).total, byYear };
 }
