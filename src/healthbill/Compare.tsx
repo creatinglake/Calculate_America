@@ -36,7 +36,7 @@ export function Compare({ home, set }: { home: Household; set: (h: Household) =>
             <li><b>{usd(g.here)} less</b> {each}, every year</li>
             <li><b>{big(g.nation)} less</b> as a country, every year</li>
           </ul>
-          <p className="hb-fine">This is the gap, not a promise. Most of it comes from higher prices in the US, so changing who insures people wouldn't close it alone. The four options below show what studies expect.</p>
+          <p className="hb-fine">This is the gap, not a promise. Much of it comes from higher prices in the US, so we'd have to bring those down too. Further down, you can see what each new system would cost at these countries' level, and what studies expect.</p>
         </div>
         <p className="hb-how"><b>How {the} does it.</b> {c.how}</p>
         <div className="hb-row"><h3>Healthcare spending {each}</h3>

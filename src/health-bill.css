@@ -60,6 +60,7 @@
   table{border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:5px 22px 5px 0;border-bottom:1px solid var(--line)}
 
   .hb-top{display:flex;justify-content:space-between;gap:14px;align-items:start}.hb-cost{font-size:26px;font-weight:800;line-height:1.15;white-space:nowrap}.hb-cost small{font-size:15px;font-weight:600;color:var(--soft)}
+  .hb-costs{display:grid;gap:12px;max-width:760px}
   .hb-who{display:grid;gap:20px}.hb-pay{max-width:320px}
   .hb-skip{display:grid;gap:14px;background:var(--pale);border-radius:18px;padding:clamp(18px,2.4vw,26px);max-width:760px}
   .hb-skip button{display:flex;align-items:center;gap:12px;text-align:left;min-height:44px;background:none;border:0;padding:0;font-size:18px}.hb-skip button i{flex:none;width:48px;height:28px;border-radius:99px;background:#8aa39c;position:relative;transition:background .2s}.hb-skip button i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.hb-skip button[aria-pressed=true] i{background:var(--main)}.hb-skip button[aria-pressed=true] i::after{left:23px}

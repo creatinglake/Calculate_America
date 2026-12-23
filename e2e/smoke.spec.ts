@@ -137,6 +137,10 @@ test('health bill shows the full cost, who pays it, and savings with a range', a
   await expect(bill).toHaveText('$27,413 a year');
   await page.getByRole('button', { name: 'Through a job' }).first().click();
   await expect(bill).toHaveText('$31,737 a year');
+  await expect(free).toContainText('That saves $21,700 a year');
+  await expect(free).toContainText('$3.1 trillion a year, about $2.6 trillion less than today');
+  await expect(page.getByTestId('plans')).toContainText('Based on what the Netherlands and Switzerland spend.');
+  await page.getByRole('button', { name: 'Only what US studies expect' }).click();
   await expect(free).toContainText('That saves $11,400 a year');
   await expect(free).toContainText('The range is from saving $18,800 to saving $4,000.');
   await expect(page.getByTestId('rate')).toContainText('20% of all pay');

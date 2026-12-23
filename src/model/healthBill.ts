@@ -9,7 +9,7 @@
  * dollar or only above the first part each worker earns. Taxes that already pay
  * for healthcare keep doing so.
  */
-import { AVERAGE, CREDIT, FIRST_PAY, FIX_RANGE, NATION, PEOPLE_2024, STUDIES, US, type Country } from '../data/healthcare';
+import { AVERAGE, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, NATION, PEOPLE_2024, STUDIES, US, type Country } from '../data/healthcare';
 
 export const COVERAGE = ['average', 'job', 'own', 'medicare', 'medicaid', 'none'] as const;
 export type Coverage = (typeof COVERAGE)[number];
@@ -72,23 +72,46 @@ export function today(h: Household): Bill {
   return { premium, levy: 0, atCare: h.atCare, others: h.others, total: premium + h.atCare + h.others };
 }
 
+/**
+ * How far total spending changes. `match` brings it down to what the countries each
+ * option is modeled on spend. `studies` uses published estimates for the US.
+ */
+export type Scenario = 'match' | 'studies';
+/** `low` is the biggest saving. `shared` means every payer's part changes by the same share. */
+export interface Change { low: number; mid: number; high: number; shared: boolean }
+
+const MODELS: Partial<Record<System, readonly string[]>> = {
+  plans: ['Netherlands', 'Switzerland'], copays: COUNTRIES.map((c) => c.name), free: ['Canada', 'United Kingdom'],
+};
+const found = STUDIES.flatMap((s) => [s.low, s.high ?? s.low]);
+
+export function changeFor(system: System, scenario: Scenario): Change {
+  const models = scenario === 'match' ? MODELS[system] : undefined;
+  // The same dollar gap the country comparison shows, as a share of all spending.
+  const all = models ? COUNTRIES.filter((c) => models.includes(c.name)).map((c) => -gap(c, 'one').nation / NATION.health)
+    : system === 'fix' ? FIX_RANGE : found.map((n) => n / 100);
+  const low = Math.min(...all), high = Math.max(...all);
+  return { low, mid: (low + high) / 2, high, shared: models !== undefined };
+}
+
 /** Money the charge on pay has to raise, in billions. */
-function raised(system: System, change: number): number {
+function raised(system: System, change: number, shared: boolean): number {
   if (system === 'fix') return 0;
   const insurance = NATION.privateInsurance - NATION.taxCredits;
-  const rest = (1 - KEPT[system]) * NATION.outOfPocket + change * NATION.health;
-  return system === 'plans' ? (insurance + rest) / 2 : insurance + NATION.medicarePremiums + rest;
+  const base = insurance + (1 - KEPT[system]) * NATION.outOfPocket + (system === 'plans' ? 0 : NATION.medicarePremiums);
+  const all = shared ? base * (1 + change) : base + change * NATION.health;
+  return system === 'plans' ? all / 2 : all;
 }
 
 /** The charge as a share of pay above the first `skip` dollars each worker earns. `skip` goes from 0 to 100,000 in steps of 5,000. */
-export function payCharge(system: System, change: number, skip = 0): number {
-  return raised(system, change) / (NATION.wages * (1 - FIRST_PAY[skip / 5000]!));
+export function payCharge(system: System, change: number, skip = 0, shared = false): number {
+  return raised(system, change, shared) / (NATION.wages * (1 - FIRST_PAY[skip / 5000]!));
 }
 
 /** The other half under "everyone gets a private plan": the same premium for every adult not on Medicare or Medicaid. */
-export const planPremium = (change: number) => raised('plans', change) / NATION.otherAdults;
+export const planPremium = (change: number, shared = false) => raised('plans', change, shared) / NATION.otherAdults;
 
-export function under(system: System, h: Household, change: number, skip = 0): Bill {
+export function under(system: System, h: Household, change: number, skip = 0, shared = false): Bill {
   const now = today(h), publicPlan = h.coverage === 'medicare' || h.coverage === 'medicaid';
   if (system === 'fix') {
     if (publicPlan || h.coverage === 'none') return now;
@@ -96,31 +119,24 @@ export function under(system: System, h: Household, change: number, skip = 0): B
     const atCare = now.atCare * KEPT.fix;
     return { premium: direct(now) * (1 + change) - atCare, levy: 0, atCare, others: now.others * (1 + change), total: now.total * (1 + change) };
   }
-  const total = now.total * (1 + change) * (h.coverage === 'none' ? NEWLY_COVERED : 1);
-  let premium = 0, atCare = now.atCare * KEPT[system];
-  let levy = Math.max(0, h.pay - skip * ADULTS[h.size]) * payCharge(system, change, skip);
+  const total = now.total * (1 + change) * (h.coverage === 'none' ? NEWLY_COVERED : 1), fall = shared ? 1 + change : 1;
+  let premium = 0, atCare = now.atCare * KEPT[system] * fall;
+  let levy = Math.max(0, h.pay - skip * ADULTS[h.size]) * payCharge(system, change, skip, shared);
   if (h.coverage === 'average') {
     // The average person pays the average share, wherever the line is drawn.
     const people = h.size === 'one' ? 1 : 4;
-    levy = (raised(system, change) / NATION.people) * people;
-    if (system === 'plans') premium = levy + (NATION.medicarePremiums / NATION.people) * people;
+    levy = (raised(system, change, shared) / NATION.people) * people;
+    if (system === 'plans') premium = levy + (NATION.medicarePremiums / NATION.people) * people * fall;
   } else if (system === 'plans') {
-    if (publicPlan) { premium = h.you; atCare = h.atCare; } else premium = planPremium(change) * ADULTS[h.size];
+    if (publicPlan) { premium = h.you * fall; atCare = h.atCare * fall; } else premium = planPremium(change, shared) * ADULTS[h.size];
   }
   const own = premium + levy + atCare;
   return { premium, levy, atCare, others: Math.max(0, total - own), total };
 }
 
-const found = STUDIES.flatMap((s) => [s.low, s.high ?? s.low]);
-/** The lowest and highest change in total spending that studies found, and the middle. Studies of Medicare for All also stand in for private plans. */
-export function studyRange(system: System): { low: number; mid: number; high: number } {
-  const [low, high] = system === 'fix' ? FIX_RANGE : [Math.min(...found) / 100, Math.max(...found) / 100];
-  return { low, mid: (low + high) / 2, high };
-}
-
-/** What the whole country would spend a year, in billions: the middle of the studies' range, with the ends as changes from today. */
-export function nation(system: System) {
-  const r = studyRange(system);
+/** What the whole country would spend a year, in billions: the middle of the range, with the ends as changes from today. */
+export function nation(system: System, scenario: Scenario) {
+  const r = changeFor(system, scenario);
   return { total: NATION.health * (1 + r.mid), change: NATION.health * r.mid, best: NATION.health * r.low, worst: NATION.health * r.high };
 }
 
@@ -130,9 +146,13 @@ export function gap(country: Country, size: Size) {
   return { here: each * (size === 'one' ? 1 : 4), nation: each * PEOPLE_2024, us: US.spend * PEOPLE_2024, them: country.spend * PEOPLE_2024 };
 }
 
-/** What a household and its employer would save a year: the middle of the studies' range, with the best and worst ends. */
-export function savings(system: System, h: Household, skip = 0) {
-  const r = studyRange(system), now = direct(today(h));
-  const saved = (change: number) => now - direct(under(system, h, change, skip));
-  return { bill: under(system, h, r.mid, skip), saved: saved(r.mid), best: saved(r.low), worst: saved(r.high) };
+/**
+ * What would be saved a year: the middle of the range, with the best and worst ends.
+ * For everyone in the US that's the full cost. For a household it's what it and its employer pay.
+ */
+export function savings(system: System, h: Household, scenario: Scenario, skip = 0) {
+  const r = changeFor(system, scenario), cost = h.coverage === 'average' ? (b: Bill) => b.total : direct;
+  const at = (change: number) => under(system, h, change, skip, r.shared);
+  const saved = (change: number) => cost(today(h)) - cost(at(change));
+  return { bill: at(r.mid), saved: saved(r.mid), best: saved(r.low), worst: saved(r.high) };
 }
