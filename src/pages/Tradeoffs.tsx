@@ -64,6 +64,23 @@ export function Tradeoffs() {
           </ul>
         </Part>
 
+        <Part title="It depends on the policies">
+          <p>
+            More equality can come at a cost to total GDP, and people can reasonably disagree about whether that's a good
+            trade. But it doesn't have to cost the same amount every time, and it may not always cost anything. It depends on
+            how a country gets there. Taxing the rich is only one way:
+          </p>
+          <ul>
+            <li><strong>More equal paychecks.</strong> Pay can be closer together before any taxes, for example through bargaining between workers and employers or higher minimum pay. Bargaining is most of how the Nordic countries do it. If pay is pushed too far from what the work brings in, it can cost jobs.</li>
+            <li><strong>Investing in people.</strong> Better health and schooling for poorer children can raise what they earn as adults. This costs money first and pays back slowly.</li>
+            <li><strong>Taxes and benefits.</strong> This moves money directly. It's also where the "leaky bucket" below applies most clearly.</li>
+          </ul>
+          <p>
+            That's why the calculator keeps the total the same. There is no single number for how much the economy would
+            shrink or grow under a given division, because the division alone doesn't say which policies were used.
+          </p>
+        </Part>
+
         <Part title="The case against: the leaky bucket">
           <p>
             In 1975 the economist Arthur Okun compared redistribution to{' '}

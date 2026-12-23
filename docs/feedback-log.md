@@ -3,6 +3,8 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- Growth effects stay out of the calculator: it depends on the policies, and taxing the rich isn't assumed. The trade-offs page now says so and covers more equal paychecks.
+- Note under years worked: say it's based on a typical 1% raise over a working life.
 - Income slider: start at $1,000 and round to the nearest $1,000. Savings slider: label it "Amount saved", 0% to 100%.
 - Top 1% table: column titles bigger and colored. The wealth view should compare today with the chosen split, like income does (done for 1963, 1980, Sweden and equal; custom sliders only divide income).
 - Years worked kept today's place in line for every past year, but most people start lower and climb. Adam chose to build in a typical climb (1% a year faster than everyone else). An optional "what did you make when you started?" box could come later.
