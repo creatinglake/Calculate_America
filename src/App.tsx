@@ -76,7 +76,7 @@ export function App() {
           <Link href="/methods/">Methods</Link> and <Link href="/ethics/">The case</Link>.
         </p>
         <p>
-          More detail: <Link href="/tradeoffs/">Trade-offs</Link>, <Link href="/story/">Story</Link>, <Link href="/explore/">Detailed calculator</Link>,{' '}
+          More detail: <Link href="/story/">Story</Link>, <Link href="/explore/">Detailed calculator</Link>,{' '}
           <Link href="/top/">The top 1%</Link>, <Link href="/taxes/">Taxes</Link>, <Link href="/wealth/">Wealth</Link>.
         </p>
       </footer>

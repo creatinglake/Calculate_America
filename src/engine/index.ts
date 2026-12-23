@@ -1,4 +1,4 @@
-/** Fair Share calculation engine. Pure functions, no UI imports. */
+/** Your Share calculation engine. Pure functions, no UI imports. */
 export * from './distribution';
 export * from './groups';
 export * from './quantile';

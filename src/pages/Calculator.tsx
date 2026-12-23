@@ -8,7 +8,6 @@ import { useFile } from '../app/useFile';
 import { Link } from '../app/router';
 import { FifthColumns } from '../charts/FifthColumns';
 import { TopTable } from '../charts/TopTable';
-import { WorkingLife } from '../charts/WorkingLife';
 import { Summary } from '../components/Summary';
 import { FifthSliders } from '../components/FifthSliders';
 import { parseAmount } from '../components/IncomeForm';
@@ -236,7 +235,6 @@ export function Calculator() {
           )}
           <FifthColumns today={todayShares} scenario={fifthShares(scenario)} year={data.year} label={label} percentile={result?.percentile ?? null} source={about[choice]} average={mean(data.today)} adults={adults} />
           <TopTable income={data.today} scenario={scenario} wealth={wealthNow} wealthScenario={wealthThen} equal={choice === 'equal'} wealthNote={wealthNote} adults={adults} year={data.year} label={label} custom={choice === 'custom'} source={about[choice]} />
-          {result && result.byYear.length > 1 && <WorkingLife rows={result.byYear} source={`Worked out from World Inequality Database income data for ${result.firstYear} to ${data.year}. The wealth line assumes a steady 7% a year, not actual S&P 500 history.`} />}
           <details className="card how">
             <summary>How this is worked out</summary>
             <ul className="sub">
@@ -244,7 +242,7 @@ export function Calculator() {
               <li>We don't assume you always made what you make now. Going back in time, we move you down the line by about 1% a year. That fits US pay by age: full-time workers aged 45 to 54 typically make about 20% more than those aged 25 to 34 (Bureau of Labor Statistics, 2026). Your own path could be steeper or flatter.</li>
               <li>The total repeats that for each of the {years} years from {data.year - years + 1} to {data.year}, using what the economy and the real division were in each year. That is why it isn't simply this year's difference times {years}.</li>
               <li>The wealth figure invests part of each year's change (all of it, if you'd make less) and grows it {Math.round(SP500_REAL_RETURN * 100)}% a year, roughly what the S&amp;P 500 has returned since 1928 after inflation with dividends reinvested (NYU Stern, Damodaran). The change is before taxes, so what you could really invest would be smaller.</li>
-              <li>It assumes the economy would have been the same size. In real life that depends on the policies used. <Link href="/tradeoffs/">Would it be?</Link></li>
+              <li>It assumes the economy would have been the same size. In real life that depends on the policies used.</li>
               <li>Incomes at the very top are estimated from tax records and national accounts (World Inequality Database). Another research team finds a smaller top 1% share; Methods compares the two.</li>
               <li>Everything is before taxes and in today's dollars. Your place is approximate, and works best for income from a job.</li>
             </ul>

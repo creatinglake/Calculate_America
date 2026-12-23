@@ -3,6 +3,8 @@
 Decisions and feedback from Adam, newest first. Items marked LATER are to revisit once the build is complete (Adam, 2026-10-21: "maybe we should just finish building it and then we can iterate from there").
 
 ## 2026-12-22
+- Remove the "income and wealth over time" chart; the summary ends the page.
+- Name decided: Your Share. Asked to put the simple version live. The trade-offs draft stays unlinked until James checks its sources.
 - "Amount saved" makes no sense for a loss. For a loss there's no slider: it shows the whole loss, as if all of it had been invested.
 - Don't end on the line chart. End on a summary of extra income per year and wealth, worded differently for a gain and a loss, with sharing.
 - Headline numbers bar: wondered if it should follow people through the whole page. Trying it, hidden while the result or summary is on screen.
