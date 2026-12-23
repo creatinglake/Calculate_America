@@ -128,6 +128,7 @@ test('health bill shows the full cost, who pays it, and savings with a range', a
   await page.goto('/health-bill/');
   await expect(page).toHaveTitle(/Your Health Bill/);
   const bill = page.getByTestId('bill'), free = page.getByTestId('free');
+  await expect(page.getByText('how each one would affect your bottom line')).toBeVisible();
   await expect(bill).toHaveText('$16,667 a year');
   await page.getByRole('button', { name: 'Family of 4' }).first().click();
   await expect(bill).toHaveText('$66,668 a year');

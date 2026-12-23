@@ -5,6 +5,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-23: healthcare draft 2, full cost to society
 
+- Open the tool with an introduction: see what we pay now, what we might pay with other systems, and how it affects your bottom line.
 - Buying your own insurance looked misleadingly cheap. The draft showed only what people pay after the tax credit there, but the worker's and the employer's money for job insurance.
 - Always show the full cost to society, per person or for a family of 4, and show who pays which part. A subsidy must never make the cost look lower.
 - Adam asked whether a family of 4 costs $66,700 or $27,400. Both are right but measure different things, so the national number is now labeled "Four equal shares of all US health spending" and points to the typical family's cost.

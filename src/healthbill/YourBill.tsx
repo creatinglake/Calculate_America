@@ -28,7 +28,7 @@ export function YourBill({ home, set }: { home: Household; set: (h: Household) =
       <div className="hb-in">
         <div className="hb-ask">
           <h1>What does healthcare really cost?</h1>
-          <p className="hb-lead">See the full cost, and who pays each part of it.</p>
+          <p className="hb-lead">See what we pay now, what we might pay under other systems, and how each one would affect your bottom line.</p>
           <Who home={home} set={set} />
         </div>
         <div className="hb-card" aria-live="polite">
