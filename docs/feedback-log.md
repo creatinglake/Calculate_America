@@ -5,6 +5,8 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 ## 2026-12-23: healthcare draft 2, full cost to society
 
+- Besides other countries, compare with what the studies say we could achieve, as scenarios. Built as a list to pick from: other countries' spending, six study results, and the middle of them all. The four options follow the pick.
+- Added Yale's 2026 update (19.7% less, not yet peer reviewed). It moves the middle of the studies from 3.8% more to about no change. The private plan option now uses Urban Institute's universal coverage plans instead of a borrowed Medicare for All range.
 - The options said a system like the Netherlands and Switzerland would cost more, while the comparison above said those countries spend far less. The first used Medicare for All studies, the second used actual spending. Each option now opens on what the countries it is modeled on spend, with the US studies one tap away. A national saving must agree between the two sections.
 - Show the total cost of the whole US system, and spell out how much less other countries spend: per person or per family of 4, and for the whole country. The four options show the national change too.
 - Open the tool with an introduction: see what we pay now, what we might pay with other systems, and how it affects your bottom line.

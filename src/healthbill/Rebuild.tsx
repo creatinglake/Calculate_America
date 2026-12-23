@@ -1,8 +1,8 @@
 /** Four ways to rebuild the system: the full cost, who pays, and what this household would save. */
 import { useState } from 'react';
-import { changeFor, direct, nation, payCharge, planPremium, savings, today, withPay, type Household, type Scenario, type System } from '../model/healthBill';
-import { NATION } from '../data/healthcare';
-import { about, Band, big, BillBar, BillKey, Choice, Money, usd, Who } from './parts';
+import { changeFor, direct, nation, payCharge, planPremium, savings, today, typical, withPay, type Household, type Scenario, type System } from '../model/healthBill';
+import { NATION, STUDIES } from '../data/healthcare';
+import { about, Band, big, BillBar, BillKey, Money, usd, Who } from './parts';
 
 const OPTIONS: { id: System; name: string; like: string; what: string; good: string; hard: string }[] = [
   { id: 'fix', name: 'Fix what we have', like: 'The US today, with changes', what: 'Keep today\'s insurance. Lower the most you can pay in a year, and limit the prices hospitals and drug companies charge.', good: 'The smallest change. Most people keep their plan.', hard: 'Some people stay uninsured, and you can still lose job insurance when you\'re sick.' },
@@ -17,20 +17,24 @@ function range(best: number, worst: number): string | null {
   return `The range is from ${say(best)} to ${say(worst)}.`;
 }
 
-const BASIS: Record<Scenario, Record<System, string>> = {
-  match: {
-    fix: 'Based on studies, because no other country works this way.',
-    plans: 'Based on what the Netherlands and Switzerland spend.',
-    copays: 'Based on what the six countries above spend.',
-    free: 'Based on what Canada and the UK spend. This plan would cover more than theirs, so it could cost more.',
-  },
-  studies: {
-    fix: 'Based on studies of smaller changes.',
-    plans: 'We found no study of this one, so it borrows the range from Medicare for All.',
-    copays: 'Based on studies of Medicare for All.',
-    free: 'Based on studies of Medicare for All.',
-  },
-};
+/** Where a card's numbers come from. */
+function basis(system: System, scenario: Scenario): string {
+  if (system === 'fix') return 'Based on the Urban Institute\'s study of smaller changes.';
+  const study = STUDIES.find((x) => x.id === scenario);
+  if (scenario === 'match') {
+    return { plans: 'Based on what the Netherlands and Switzerland spend.', copays: 'Based on what the six countries above spend.', free: 'Based on what Canada and the UK spend. This plan would cover more than theirs, so it could cost more.' }[system];
+  }
+  if (system === 'plans') return 'Medicare for All studies don\'t cover this one. This is from the Urban Institute\'s study of covering everyone with a choice of private or public plans.';
+  if (!study) return 'Based on all the Medicare for All studies in the list.';
+  if (system === 'copays' && !study.copays) return 'This study tested a plan with no copays. Small copays could bring the total down a bit.';
+  if (system === 'free' && study.copays) return 'This study tested a plan with some copays and fewer benefits. With no copays, the total would likely be higher.';
+  return 'Based on this study.';
+}
+const SCENARIOS: readonly (readonly [Scenario, string, string])[] = [
+  ['match', 'What other countries spend', 'If our costs came down to their level'],
+  ...STUDIES.map((x) => [x.id, `${x.name}, ${x.year}`, x.by] as const),
+  ['studies', 'The middle of all the studies', 'Halfway between the lowest and the highest'],
+];
 const nationChange = (bn: number) => (Math.abs(bn) < 5 ? 'no change' : `${big(Math.abs(bn))} ${bn < 0 ? 'less' : 'more'}`);
 
 export function Rebuild({ home, set }: { home: Household; set: (h: Household) => void }) {
@@ -48,10 +52,23 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
       <Who home={home} set={set} />
       {!average && <div className="hb-pay"><Money label="Household pay from work in a year" value={home.pay} onChange={(n) => set(withPay(home, n))} /></div>}
       <div className="hb-costs">
-        <Choice<Scenario> label="How much would costs come down?" value={scenario} options={[['match', 'To what those countries spend'], ['studies', 'Only what US studies expect']]} onPick={setScenario} />
+        <h3>How much could we save? Pick a scenario.</h3>
+        <p className="hb-note">These are for Medicare for All with no copays, compared with today. The four options below follow the one you pick.</p>
+        <div className="hb-scenes" role="group" aria-label="Scenario">
+          {SCENARIOS.map(([id, name, by]) => {
+            const n = nation('free', id).change, each = savings('free', typical('average', home.size), id).saved;
+            const flat = Math.abs(n) < NATION.health * 0.01;
+            return (
+              <button key={id} type="button" aria-pressed={id === scenario} onClick={() => setScenario(id)}>
+                <span>{name}<small>{by}</small></span>
+                <span><b className={flat ? '' : n < 0 ? 'hb-save' : 'hb-more'}>{flat ? 'About the same' : nationChange(n)}</b>{!flat && <small>{about(Math.abs(each))} {each > 0 ? 'less' : 'more'} {home.size === 'one' ? 'per person' : 'per 4 people'}</small>}</span>
+              </button>
+            );
+          })}
+        </div>
         <p className="hb-note">{match
-          ? `This shows each new system if we also got our costs down to the level of the countries it's modeled on. That would mean paying hospitals, drug companies and many doctors less, and it would likely take years. Studies of the US expect much less: anything from ${Math.round(-studies.low * 100)}% less spending to ${Math.round(studies.high * 100)}% more.`
-          : 'These studies look at changing how the US pays for care. They don\'t assume our costs would fall to what other countries spend, so the savings are much smaller, and some find we\'d spend more.'}</p>
+          ? 'Reaching other countries\' level would mean paying hospitals, drug companies and many doctors less, and it would likely take years.'
+          : 'Studies look at changing how the US pays for care. They disagree mostly about how much we\'d pay doctors, hospitals and drug companies, and how much more care people would use.'}</p>
       </div>
       <div className="hb-skip">
         <button type="button" aria-pressed={skip > 0} onClick={() => setSkip(skip ? 0 : 30000)}><i aria-hidden />Skip the first part of each worker's pay</button>
@@ -60,7 +77,7 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
           <input type="range" min="0" max="100000" step="5000" value={skip} aria-valuetext={usd(skip)} onChange={(e) => setSkip(Number(e.target.value))} />
           <span className="hb-ends" aria-hidden><span>$0</span><span>$100,000</span></span>
         </label>
-        <p data-testid="rate">To pay for it, Medicare for All with no copays would need <b>{rate('free')} of {of}</b>.</p>
+        <p data-testid="rate">{charge('free') > 1 ? <>Even taking <b>all {of}</b> wouldn't pay for Medicare for All with no copays.</> : <>To pay for it, Medicare for All with no copays would need <b>{rate('free')} of {of}</b>.</>}</p>
         {charge('free') > 0.45 && <p className="hb-fine">A charge this high on pay alone isn't realistic. A real plan would likely spread the cost over other taxes too, such as taxes on investments and large fortunes.</p>}
         {average && <p className="hb-fine">This changes who pays, not the average for everyone. Pick a kind of coverage to see the difference it makes.</p>}
       </div>
@@ -80,7 +97,7 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
                 {small && <p className="hb-fine">{small}</p>}
                 {extra > 100 && <p className="hb-fine">About {about(extra)} of this helps pay for other people's care.</p>}</div>
               <div><p>The whole country would spend <b>{big(all.total)}</b> a year, {Math.abs(all.change) < NATION.health * 0.01 ? 'about the same as today' : <>about <b>{nationChange(all.change)}</b> than today</>}.</p>
-                <p className="hb-fine">The range is from {nationChange(all.best)} to {nationChange(all.worst)}. {BASIS[scenario][o.id]}</p></div>
+                <p className="hb-fine">{nationChange(all.best) !== nationChange(all.worst) && `The range is from ${nationChange(all.best)} to ${nationChange(all.worst)}. `}{basis(o.id, scenario)}</p></div>
               <p>{o.what}</p>
               <p><b>Upside:</b> {o.good}</p>
               <p><b>Downside:</b> {o.hard}</p>
@@ -88,14 +105,14 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
           );
         })}
       </ul>
-      <p className="hb-pull">{average ? (match ? 'A new system saves the most if it also brings down what we pay for care.' : 'The middle estimate is that we\'d spend a little more in total and cover everyone. What changes most is who pays.') : 'Who pays matters as much as which system we pick. Move the slider to see.'}</p>
+      <p className="hb-pull">{average ? (match ? 'A new system saves the most if it also brings down what we pay for care.' : 'The studies don\'t agree on the total. But the three new systems would all cover everyone, and change who pays.') : 'Who pays matters as much as which system we pick. Move the slider to see.'}</p>
       {home.coverage === 'job' && <p>Much of what you'd save is money your employer spends now. You'd only see it if your employer passed it on as higher pay. Economists expect that over time, but it isn't guaranteed.</p>}
       {home.coverage === 'none' && <p>You'd be paying for something you don't have now: full coverage. The full cost goes up because people use about twice as much care once they're insured. The first option leaves you uninsured.</p>}
       {home.coverage === 'own' && <p>Today, a tax credit may cover part of your premium. Under a new system, that money helps pay for everyone.</p>}
       <details><summary>How we worked this out</summary>
         <p>In 2025, Americans and their employers spent about $1.77 trillion on private insurance and $588 billion directly on care. People on Medicare paid another $172 billion in premiums. Tax credits already cover about $100 billion of the insurance cost. A new system would have to raise the rest, plus or minus any change in total spending.</p>
         <p>When costs come down to what other countries spend, we take the same dollar gaps shown in the country comparison and use the middle of them. We assume the savings are shared evenly by families, employers and taxpayers.</p>
-        <p>Studies of Medicare for All found that total spending could change by anything from {Math.round(-studies.low * 100)}% less to {Math.round(studies.high * 100)}% more. We use the middle, {(studies.mid * 100).toFixed(1)}% more, for the main number. We didn't find a study of the private plan option, so we use the same range there. For fixing what we have, we always use the Urban Institute's range for smaller changes, from no increase to 1.1% more.</p>
+        <p>Studies of Medicare for All found that total spending could change by anything from {Math.round(-studies.low * 100)}% less to {Math.round(studies.high * 100)}% more. We apply each study's percentage to 2025 spending. The middle scenario is halfway between the lowest and the highest. For the private plan option, we use two Urban Institute plans that cover everyone, which lowered spending by less than 1%. In those, many people keep insurance through a job. For fixing what we have, we always use the Urban Institute's range for smaller changes, from no increase to 1.1% more.</p>
         <p>For Medicare for All with no copays, that takes a charge of {rate('free')} of {of}. With small copays it's {rate('copays')}. We assume small copays are a third of what people pay for care now. For private plans, we assume you pay half of today's costs for care, a premium of about {about(planPremium(plans.mid, plans.shared))} for each adult not on Medicare or Medicaid, and a charge of {rate('plans')}. Countries that do this help people with lower incomes pay the premium. We leave that help out.</p>
         <p>In the first option, a lower yearly limit moves some costs from care into premiums, so the average bill only falls if prices fall across the board. The studies we used didn't test limits that broad. We treat the charge the way premiums work now, before income tax. Taxes that already pay for healthcare don't change. A family of 4 counts as two adults who earn the same amount. The new charge applies to pay from work, not to investments. This is a rough guide, not a forecast.</p>
       </details>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVERAGE, COUNTRIES, FIRST_PAY, NATION, PEER_SHARE, US_SHARE } from '../data/healthcare';
+import { AVERAGE, COUNTRIES, FIRST_PAY, NATION, PEER_SHARE, STUDIES, US_SHARE } from '../data/healthcare';
 import { COVERAGE, SYSTEMS, changeFor, direct, gap, marketplacePremium, nation, payCharge, planPremium, savings, today, typical, under, withPay } from './healthBill';
 
 const job = typical('job', 'family');
@@ -53,7 +53,10 @@ describe('health bill', () => {
     }
   });
   it('shows the middle of the range the studies found', () => {
-    expect(changeFor('free', 'studies')).toEqual({ low: -0.13, mid: expect.closeTo(0.038, 6), high: expect.closeTo(0.206, 6), shared: false });
+    expect(changeFor('free', 'studies')).toEqual({ low: expect.closeTo(-0.197, 6), mid: expect.closeTo(0.0045, 6), high: expect.closeTo(0.206, 6), shared: false });
+    expect(changeFor('free', 'rand')).toEqual({ low: expect.closeTo(0.018, 6), mid: expect.closeTo(0.058, 6), high: expect.closeTo(0.098, 6), shared: false });
+    for (const s of STUDIES) expect(nation('free', s.id).best).toBeCloseTo((s.low / 100) * NATION.health, 6);
+    expect(changeFor('plans', 'umass')).toEqual(changeFor('plans', 'studies'));
     for (const sys of SYSTEMS) for (const c of ['match', 'studies'] as const) {
       const s = savings(sys, job, c);
       expect(s.saved).toBeCloseTo((s.best + s.worst) / 2, 6);

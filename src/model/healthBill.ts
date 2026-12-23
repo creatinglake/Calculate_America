@@ -9,7 +9,7 @@
  * dollar or only above the first part each worker earns. Taxes that already pay
  * for healthcare keep doing so.
  */
-import { AVERAGE, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, NATION, PEOPLE_2024, STUDIES, US, type Country } from '../data/healthcare';
+import { AVERAGE, COUNTRIES, CREDIT, FIRST_PAY, FIX_RANGE, NATION, PEOPLE_2024, PLANS_RANGE, STUDIES, US, type Country } from '../data/healthcare';
 
 export const COVERAGE = ['average', 'job', 'own', 'medicare', 'medicaid', 'none'] as const;
 export type Coverage = (typeof COVERAGE)[number];
@@ -74,22 +74,23 @@ export function today(h: Household): Bill {
 
 /**
  * How far total spending changes. `match` brings it down to what the countries each
- * option is modeled on spend. `studies` uses published estimates for the US.
+ * option is modeled on spend. A study's id uses what that study found for the US, and
+ * `studies` uses all of them. The first two options have their own studies.
  */
-export type Scenario = 'match' | 'studies';
+export type Scenario = string;
 /** `low` is the biggest saving. `shared` means every payer's part changes by the same share. */
 export interface Change { low: number; mid: number; high: number; shared: boolean }
 
 const MODELS: Partial<Record<System, readonly string[]>> = {
   plans: ['Netherlands', 'Switzerland'], copays: COUNTRIES.map((c) => c.name), free: ['Canada', 'United Kingdom'],
 };
-const found = STUDIES.flatMap((s) => [s.low, s.high ?? s.low]);
 
 export function changeFor(system: System, scenario: Scenario): Change {
   const models = scenario === 'match' ? MODELS[system] : undefined;
   // The same dollar gap the country comparison shows, as a share of all spending.
   const all = models ? COUNTRIES.filter((c) => models.includes(c.name)).map((c) => -gap(c, 'one').nation / NATION.health)
-    : system === 'fix' ? FIX_RANGE : found.map((n) => n / 100);
+    : system === 'fix' ? FIX_RANGE : system === 'plans' ? PLANS_RANGE
+    : STUDIES.filter((s) => scenario === 'studies' || s.id === scenario).flatMap((s) => [s.low / 100, (s.high ?? s.low) / 100]);
   const low = Math.min(...all), high = Math.max(...all);
   return { low, mid: (low + high) / 2, high, shared: models !== undefined };
 }

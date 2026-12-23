@@ -62,16 +62,20 @@ export const COUNTRIES: readonly Country[] = [
   { name: 'Japan', spend: 5790, life: 84.1, skipped: 10, surgery: null, how: 'Everyone has public insurance through work or where they live. The government sets one price list for the whole country.', limit: '10% to 30% of each bill, up to a monthly limit based on income' },
 ];
 
-export interface Study { name: string; by: string; year: number; low: number; high?: number; url: string }
-/** Published estimates of how total US health spending would change, in percent. */
+/** `copays` marks a plan that still charges something at the doctor. */
+export interface Study { id: string; name: string; by: string; year: number; low: number; high?: number; copays?: boolean; url: string }
+/** Published estimates of how total US health spending would change under Medicare for All, in percent. */
 export const STUDIES: readonly Study[] = [
-  { name: 'Yale-led study in The Lancet', by: 'Galvani and others', year: 2020, low: -13, url: 'https://doi.org/10.1016/S0140-6736(19)33019-3' },
-  { name: 'University of Massachusetts', by: 'PERI', year: 2018, low: -9.6, url: 'https://peri.umass.edu/publication/economic-analysis-of-medicare-for-all/' },
-  { name: 'Urban Institute, simpler plan', by: 'Some copays, fewer benefits', year: 2019, low: -6, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
-  { name: 'RAND', by: 'Higher if there are enough doctors to meet demand', year: 2019, low: 1.8, high: 9.8, url: 'https://www.rand.org/pubs/research_reports/RR3106.html' },
-  { name: 'Urban Institute, broad plan', by: 'No copays, plus dental, vision and long-term care', year: 2019, low: 20.6, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
+  { id: 'yale26', name: 'Yale, newest study', by: 'Not yet reviewed by other experts', year: 2026, low: -19.7, url: 'https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/' },
+  { id: 'yale20', name: 'Yale, earlier study', by: 'Published in The Lancet', year: 2020, low: -13, url: 'https://doi.org/10.1016/S0140-6736(19)33019-3' },
+  { id: 'umass', name: 'University of Massachusetts', by: 'PERI', year: 2018, low: -9.6, url: 'https://peri.umass.edu/publication/economic-analysis-of-medicare-for-all/' },
+  { id: 'simple', name: 'Urban Institute, simpler plan', by: 'Some copays, fewer benefits', year: 2019, low: -6, copays: true, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
+  { id: 'rand', name: 'RAND', by: 'Higher if there are enough doctors to meet demand', year: 2019, low: 1.8, high: 9.8, url: 'https://www.rand.org/pubs/research_reports/RR3106.html' },
+  { id: 'broad', name: 'Urban Institute, broad plan', by: 'No copays, plus dental, vision and long-term care', year: 2019, low: 20.6, url: 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf' },
 ];
 
+/** Covering everyone with a choice of private or public plans: Urban Institute's two options, 2019 ($22.6 and $19.1 billion less, of about $3.5 trillion). */
+export const PLANS_RANGE = [-0.006, -0.005] as const;
 /** Smaller fixes to today's system: Urban Institute's four options, 2019, from no increase to 1.1% more. */
 export const FIX_RANGE = [0, 0.011] as const;
 
@@ -90,7 +94,7 @@ export const HEALTH_SOURCES = [
   ['How pay is spread among workers, 2023', 'Social Security Administration', 'https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2023'],
   ['Number of adults, 2025', 'Census Bureau', 'https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html'],
   ['Number of people on Medicaid, 2026', 'Centers for Medicare and Medicaid Services', 'https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights'],
-  ['Smaller fixes to today\'s system, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
+  ['Smaller fixes, and covering everyone with private or public plans, 2019', 'Urban Institute and Commonwealth Fund', 'https://datacenter.commonwealthfund.org/sites/default/files/2019-10/Blumberg_comparing_reform_options_building_ACA_single_payer_db.pdf'],
   ['Spending by country, 1970 to 2024', 'Peterson-KFF Health System Tracker, from OECD data', 'https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/'],
   ['Why the US spends more, 2025', 'KFF', 'https://www.kff.org/health-costs/how-do-healthcare-prices-and-use-in-the-u-s-compare-to-other-countries/'],
   ['US health spending, total and per person, 2024', 'American Medical Association, from CMS data', 'https://www.ama-assn.org/system/files/prp-national-health-expenditures-increased-healthcare-utilization.pdf'],
