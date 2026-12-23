@@ -131,6 +131,7 @@ test('health bill shows the full cost, who pays it, and savings with a range', a
   await expect(bill).toHaveText('$16,667 a year');
   await page.getByRole('button', { name: 'Family of 4' }).first().click();
   await expect(bill).toHaveText('$66,668 a year');
+  await expect(page.getByText('Four equal shares of all US health spending')).toBeVisible();
   await page.getByRole('button', { name: 'Buy their own' }).first().click();
   await expect(bill).toHaveText('$27,413 a year');
   await page.getByRole('button', { name: 'Through a job' }).first().click();

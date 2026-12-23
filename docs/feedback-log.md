@@ -7,6 +7,7 @@ Decisions and feedback from Adam, newest first. Items marked LATER are to revisi
 
 - Buying your own insurance looked misleadingly cheap. The draft showed only what people pay after the tax credit there, but the worker's and the employer's money for job insurance.
 - Always show the full cost to society, per person or for a family of 4, and show who pays which part. A subsidy must never make the cost look lower.
+- Adam asked whether a family of 4 costs $66,700 or $27,400. Both are right but measure different things, so the national number is now labeled "Four equal shares of all US health spending" and points to the typical family's cost.
 - The choice says "Family of 4", not "My family of 4".
 - Progressive funding: at least a switch to skip the first part of each worker's pay, and people can set the amount, up to $100,000. Keep it simple. Built as a switch and slider that show the rate needed to raise the same money.
 

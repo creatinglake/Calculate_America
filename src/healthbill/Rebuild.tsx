@@ -38,7 +38,7 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
         </label>
         <p data-testid="rate">To raise the same money, Medicare for All with no copays would need <b>{rate('free')} of {of}</b>.</p>
         {payCharge('free', change, skip) > 0.45 && <p className="hb-fine">A charge this high on pay alone isn't realistic. A real plan would likely spread the cost over other taxes too, such as taxes on investments and large fortunes.</p>}
-        {average && <p className="hb-fine">This changes who pays, not the US average. Pick a kind of coverage to see the difference it makes.</p>}
+        {average && <p className="hb-fine">This changes who pays, not the average for everyone. Pick a kind of coverage to see the difference it makes.</p>}
       </div>
       <BillKey />
       <div className="hb-now"><div className="hb-top"><h3>Today</h3><p className="hb-cost">{about(now.total)}<small> full cost</small></p></div><BillBar bill={now} max={max} /><p>{you} pay <b>{about(nowDirect)}</b> of it directly.</p></div>

@@ -37,7 +37,7 @@ export function BillBar({ bill, max }: { bill: Bill; max: number }) {
 }
 export const BillKey = () => <ul className="hb-key">{PARTS.map(([k, name]) => <li key={k}><i className={`hb-${k}`} />{name}</li>)}</ul>;
 
-const COVER: Record<Coverage, string> = { average: 'US average', job: 'Through a job', own: 'Buy their own', medicare: 'Medicare', medicaid: 'Medicaid', none: 'Uninsured' };
+const COVER: Record<Coverage, string> = { average: 'Everyone in the US', job: 'Through a job', own: 'Buy their own', medicare: 'Medicare', medicaid: 'Medicaid', none: 'Uninsured' };
 
 /** Who we're looking at. It sits on the first screen and again above the four options. */
 export function Who({ home, set }: { home: Household; set: (h: Household) => void }) {
