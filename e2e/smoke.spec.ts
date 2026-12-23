@@ -133,10 +133,15 @@ test('health bill shows the full cost, who pays it, and savings with a range', a
   await page.getByRole('button', { name: 'Family of 4' }).first().click();
   await expect(bill).toHaveText('$66,668 a year');
   await expect(page.getByText('Four equal shares of all US health spending')).toBeVisible();
-  await page.getByRole('button', { name: 'Buy their own' }).first().click();
-  await expect(bill).toHaveText('$27,413 a year');
-  await page.getByRole('button', { name: 'Through a job' }).first().click();
-  await expect(bill).toHaveText('$31,737 a year');
+  // The first screen only ever shows everyone. Kinds of insurance come later, with the options.
+  await expect(page.locator('.hb-first').getByRole('button')).toHaveText(['1 person', 'Family of 4']);
+  const today = page.getByTestId('today');
+  await expect(today).toContainText('$66,700 full cost');
+  await page.getByRole('button', { name: 'Buying their own' }).click();
+  await expect(today).toContainText('$27,400 full cost');
+  await page.getByRole('button', { name: 'With job insurance' }).click();
+  await expect(today).toContainText('$31,700 full cost');
+  await expect(bill).toHaveText('$66,668 a year');
   await expect(free).toContainText('That saves $21,700 a year');
   await expect(free).toContainText('$3.1 trillion a year, about $2.6 trillion less than today');
   await expect(page.getByTestId('plans')).toContainText('Based on what the Netherlands and Switzerland spend.');

@@ -1,7 +1,7 @@
 /** Four ways to rebuild the system: the full cost, who pays, and what this household would save. */
-import { useState } from 'react';
-import { changeFor, direct, nation, payCharge, planPremium, savings, today, typical, withPay, type Household, type Scenario, type System } from '../model/healthBill';
-import { NATION, STUDIES } from '../data/healthcare';
+import { useState, type ReactNode } from 'react';
+import { changeFor, direct, nation, payCharge, planPremium, savings, today, typical, withPay, type Coverage, type Household, type Scenario, type System } from '../model/healthBill';
+import { AVERAGE, NATION, STUDIES } from '../data/healthcare';
 import { about, Band, big, BillBar, BillKey, Money, usd, Who } from './parts';
 
 const OPTIONS: { id: System; name: string; like: string; what: string; good: string; hard: string }[] = [
@@ -16,6 +16,14 @@ function range(best: number, worst: number): string | null {
   const say = (n: number) => (about(Math.abs(n)) === about(0) ? 'no change' : n < 0 ? `paying ${about(-n)} more` : `saving ${about(n)}`);
   return `The range is from ${say(best)} to ${say(worst)}.`;
 }
+
+const NOTE: Record<Exclude<Coverage, 'average'>, ReactNode> = {
+  job: <>The employer's part is money they spend to employ you, so most economists see it as part of your pay. Taxpayers help here too. Job insurance isn't taxed, which will cost the federal government about $3,900 a year for each person covered, on average, <a href="https://www.benefitspro.com/2026/05/12/federal-government-might-face-a-72t-bill-for-employer-health-subsidies/">through 2036</a>.</>,
+  own: 'This is the full price of a standard marketplace plan for 40-year-old adults. A tax credit pays part of it for people with low and middle incomes. The more you earn, the less taxpayers cover, and above about $63,000 for one person or $129,000 for a family of 4, you pay it all.',
+  medicare: 'Workers and other taxpayers cover most of the cost. People on Medicare paid into it while they worked.',
+  medicaid: 'Federal and state taxes pay almost all of the cost. Most people on Medicaid pay little or nothing.',
+  none: 'People without insurance get about half as much care as people with it. Hospitals, charities and taxpayers cover most of what they do get. These are 2013 figures, raised to match the growth in health spending since then.',
+};
 
 /** Where a card's numbers come from. */
 function basis(system: System, scenario: Scenario): string {
@@ -50,7 +58,17 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
   return (
     <Band id="rebuild" title="How could we rebuild it, and what would you save?" lead="Here are four ways to do it. Each one shows the full cost, who pays, and what would change for you and for the whole country.">
       <Who home={home} set={set} />
-      {!average && <div className="hb-pay"><Money label="Household pay from work in a year" value={home.pay} onChange={(n) => set(withPay(home, n))} /></div>}
+      {!average && (
+        <details>
+          <summary>Use your own numbers</summary>
+          <div className="hb-fields">
+            <Money label="Household pay from work in a year" value={home.pay} onChange={(n) => set(withPay(home, n))} />
+            <Money label="Premiums you pay in a year" value={home.you} onChange={(n) => set({ ...home, you: n, others: home.coverage === 'own' ? Math.max(0, AVERAGE.benchmark[home.size] - n) : home.others })} />
+            {home.coverage === 'job' && <Money label="What your employer pays" value={home.employer} onChange={(n) => set({ ...home, employer: n })} />}
+            <Money label="What you pay for care in a year" value={home.atCare} onChange={(n) => set({ ...home, atCare: n })} />
+          </div>
+        </details>
+      )}
       <div className="hb-costs">
         <h3>How much could we save? Pick a scenario.</h3>
         <p className="hb-note">These are for Medicare for All with no copays, compared with today. The four options below follow the one you pick.</p>
@@ -79,10 +97,11 @@ export function Rebuild({ home, set }: { home: Household; set: (h: Household) =>
         </label>
         <p data-testid="rate">{charge('free') > 1 ? <>Even taking <b>all {of}</b> wouldn't pay for Medicare for All with no copays.</> : <>To pay for it, Medicare for All with no copays would need <b>{rate('free')} of {of}</b>.</>}</p>
         {charge('free') > 0.45 && <p className="hb-fine">A charge this high on pay alone isn't realistic. A real plan would likely spread the cost over other taxes too, such as taxes on investments and large fortunes.</p>}
-        {average && <p className="hb-fine">This changes who pays, not the average for everyone. Pick a kind of coverage to see the difference it makes.</p>}
+        {average && <p className="hb-fine">This changes who pays, not the average for everyone. Pick a kind of insurance above to see the difference it makes.</p>}
       </div>
       <BillKey />
-      <div className="hb-now"><div className="hb-top"><h3>Today</h3><p className="hb-cost">{about(now.total)}<small> full cost</small></p></div><BillBar bill={now} max={max} /><p>{you} pay <b>{about(nowDirect)}</b> of it directly.</p><p>The whole country spends <b>{big(NATION.health)}</b> a year.</p></div>
+      <div className="hb-now" data-testid="today"><div className="hb-top"><h3>Today</h3><p className="hb-cost">{about(now.total)}<small> full cost</small></p></div><BillBar bill={now} max={max} /><p>{you} pay <b>{about(nowDirect)}</b> of it directly.</p><p>The whole country spends <b>{big(NATION.health)}</b> a year.</p>
+        {home.coverage !== 'average' && <p className="hb-note">This counts only this household's own coverage and care, so it's not the same as an equal share of all US spending. {NOTE[home.coverage]}</p>}</div>
       <ul className="hb-options" aria-live="polite">
         {bills.map((o) => {
           // A difference under 1% is too small to call.

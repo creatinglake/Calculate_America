@@ -21,7 +21,7 @@ export function HealthBill() {
         <Link href="/">Calculate America</Link>
       </div></header>
       <main>
-        <YourBill home={home} set={setHome} />
+        <YourBill size={home.size} setSize={(s) => setHome(typical(home.coverage, s))} />
         <Compare home={home} set={setHome} />
         <History />
         <Rebuild home={home} set={setHome} />

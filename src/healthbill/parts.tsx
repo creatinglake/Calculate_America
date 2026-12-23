@@ -39,14 +39,16 @@ export function BillBar({ bill, max }: { bill: Bill; max: number }) {
 }
 export const BillKey = () => <ul className="hb-key">{PARTS.map(([k, name]) => <li key={k}><i className={`hb-${k}`} />{name}</li>)}</ul>;
 
-const COVER: Record<Coverage, string> = { average: 'Everyone in the US', job: 'Through a job', own: 'Buy their own', medicare: 'Medicare', medicaid: 'Medicaid', none: 'Uninsured' };
+const COVER: Record<Coverage, string> = { average: 'Everyone in the US', job: 'With job insurance', own: 'Buying their own', medicare: 'On Medicare', medicaid: 'On Medicaid', none: 'Uninsured' };
 
-/** Who we're looking at. It sits on the first screen and again above the four options. */
+export const SIZES: readonly (readonly [Size, string])[] = [['one', '1 person'], ['family', 'Family of 4']];
+
+/** Whose costs the four options show. */
 export function Who({ home, set }: { home: Household; set: (h: Household) => void }) {
   return (
     <div className="hb-who">
-      <Choice label="Kind of coverage" value={home.coverage} options={COVERAGE.map((c) => [c, COVER[c]] as const)} onPick={(c) => set(typical(c, home.size))} />
-      <Choice<Size> label="How many people" value={home.size} options={[['one', '1 person'], ['family', home.coverage === 'medicare' ? 'A couple' : 'Family of 4']]} onPick={(s) => set(typical(home.coverage, s))} />
+      <Choice label="Show what it means for" value={home.coverage} options={COVERAGE.map((c) => [c, COVER[c]] as const)} onPick={(c) => set(typical(c, home.size))} />
+      <Choice<Size> label="How many people" value={home.size} options={home.coverage === 'medicare' ? [SIZES[0]!, ['family', 'A couple']] : SIZES} onPick={(s) => set(typical(home.coverage, s))} />
     </div>
   );
 }

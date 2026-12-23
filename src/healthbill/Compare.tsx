@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { COUNTRIES, NATION, US, type Country } from '../data/healthcare';
 import { gap, typical, type Household, type Size } from '../model/healthBill';
-import { Band, big, Choice, usd } from './parts';
+import { Band, big, Choice, SIZES, usd } from './parts';
 
 const ROWS: { key: 'life' | 'skipped' | 'surgery'; name: string; show: (n: number) => string; max: number; note?: string }[] = [
   { key: 'life', name: 'Average length of life', show: (n) => `${n} years`, max: 100 },
@@ -28,7 +28,7 @@ export function Compare({ home, set }: { home: Household; set: (h: Household) =>
   return (
     <Band title="What do we get for the money?" lead="We spend more on healthcare than any other wealthy country. Pick a country to see what they do differently.">
       <Choice label="Compare the US with" value={name} options={COUNTRIES.map((x) => [x.name, x.name] as const)} onPick={setName} />
-      <Choice<Size> label="Show the difference for" value={home.size} options={[['one', '1 person'], ['family', 'Family of 4']]} onPick={(s) => set(typical(home.coverage, s))} />
+      <Choice<Size> label="Show the difference for" value={home.size} options={SIZES} onPick={(s) => set(typical(home.coverage, s))} />
       <div className="hb-compare" aria-live="polite">
         <div className="hb-gap" data-testid="gap">
           <h3>If we spent only as much per person as {the}, we'd spend:</h3>
